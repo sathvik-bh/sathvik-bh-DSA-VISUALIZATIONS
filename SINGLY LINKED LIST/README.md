@@ -1,56 +1,47 @@
-# 🔗 Singly Linked List Visualizer
+# 🔗 Linked List Visualizer (Singly, Doubly & Circular)
 
-An interactive **Singly Linked List Visualizer** designed to demonstrate how nodes are connected and manipulated in a linked list.
+An interactive, educational **Linked List Visualization System** built with plain HTML5, CSS3, and Vanilla JavaScript supporting all four linked list types:
 
-Built using HTML5, CSS3, and Vanilla JavaScript, this project provides a visual learning environment for understanding linked list operations through interactive demonstrations.
-
-Users can perform insertion, deletion, searching, traversal, and reversal while exploring how nodes and pointers work internally.
+1. **Singly Linked List** (`DATA | NEXT`)
+2. **Doubly Linked List** (`PREV | DATA | NEXT`)
+3. **Circular Singly Linked List** (`TAIL->next = HEAD`, no `NULL`)
+4. **Circular Doubly Linked List** (`TAIL->next = HEAD` and `HEAD->prev = TAIL`)
 
 ---
 
-## 📖 About Singly Linked Lists
+## 💻 How to Run
 
-A Singly Linked List is a linear data structure consisting of nodes.
-
-Each node contains two components:
-
-1. **Data:** Stores the actual value.
-2. **Next Pointer:** Stores a reference to the next node in the list.
-
-The last node points to `NULL`, indicating the end of the linked list.
-
-Unlike arrays, linked list elements are not required to occupy contiguous memory locations.
+1. Open the `Singly Linked List` folder.
+2. Double-click `index.html` — it opens directly in any modern browser (`file://` compatible, no server or build step required).
 
 ---
 
 ## ✨ Features
 
-- **Interactive Node Visualization:** Displays nodes and their connections.
-- **Insertion Operations:** Insert nodes at different positions.
-- **Deletion Operations:** Remove nodes using different approaches.
-- **Search Functionality:** Search for a particular value.
-- **Traversal:** Visit and display nodes sequentially.
-- **Reverse Operation:** Reverse the order of nodes.
-- **Clear List:** Remove all nodes from the linked list.
-- **Pointer Visualization:** Understand how nodes are connected through next pointers.
-- **Beginner-Friendly Interface:** Makes linked list concepts easier to understand.
+- **4 Switchable Linked List Modes** using real pointer-based node references (`HEAD`, `TAIL`, `next`, `prev`).
+- **All 11+ Operations** across every mode:
+  - Insert at Beginning, Insert at End, Insert at Position
+  - Delete from Beginning, Delete from End, Delete at Position, Delete by Value
+  - Search by Value, Traverse Forward, Traverse Backward (Doubly / Circular Doubly), Reverse List, Clear List
+- **Step-by-Step Playback System**: `Prev`, `Play / Pause`, `Next`, `Reset`, and adjustable animation speed.
+- **Interactive Pointer Inspector**: Click any node to view its Memory ID, Position, `DATA`, `PREV`, `NEXT`, and `HEAD`/`TAIL` role.
+- **Beginner Learning Mode**: Toggle plain-language explanations detailing *why* every pointer needs to change.
+- **C Code & Complexity Panel**: Live line-highlighted C implementations (`struct Node`, `malloc`, `free`, pointer rewiring) + Best/Worst/Space complexity.
+- **Comparison Reference Section**: Side-by-side structural and time-complexity comparison across all four linked list types.
 
 ---
 
-## 📋 Supported Operations
+## 📋 Time Complexity Summary (with `TAIL` pointer)
 
-| Operation | Description | Time Complexity |
-|---|---|---|
-| Insert at Beginning | Adds a new node at the start of the list. | O(1) |
-| Insert at End | Adds a new node at the end of the list. | O(n)* |
-| Insert at Position | Inserts a node at a specified position. | O(n) |
-| Delete at Beginning | Removes the first node. | O(1) |
-| Delete at End | Removes the last node. | O(n) |
-| Delete at Position | Removes a node from a specified position. | O(n) |
-| Delete by Value | Searches for and removes a node containing a specified value. | O(n) |
-| Search | Finds a node containing a particular value. | O(n) |
-| Traverse | Visits every node sequentially. | O(n) |
-| Reverse | Reverses the linked list by changing pointer connections. | O(n) |
-| Clear | Removes all nodes from the linked list. | O(n) |
+| Operation | Singly | Doubly | Circular Singly | Circular Doubly |
+|---|---|---|---|---|
+| Insert at Beginning | O(1) | O(1) | O(1) | O(1) |
+| Insert at End | O(1)* | O(1) | O(1) | O(1) |
+| Insert at Position | O(n) | O(n) | O(n) | O(n) |
+| Delete from Beginning | O(1) | O(1) | O(1) | O(1) |
+| Delete from End | O(n) | O(1) | O(n) | O(1) |
+| Delete at Position | O(n) | O(n) | O(n) | O(n) |
+| Delete by Value | O(n) | O(n) | O(n) | O(n) |
+| Search / Traverse / Reverse | O(n) | O(n) | O(n) | O(n) |
 
-*Complex
+*\*Without a `TAIL` pointer, Insert at End in a Singly Linked List takes `O(n)`.*

@@ -1,55 +1,295 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Singly Linked List Visualizer</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linked List Visualizer — Singly, Doubly &amp; Circular</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<header>
-  <h1>Singly Linked List Visualizer</h1>
-  <p>Insert, delete, search, traverse and reverse nodes, one step at a time.</p>
-</header>
-<main>
-  <section class="card controls">
-    <label>Value <input id="val" type="number" placeholder="e.g. 25"></label>
-    <label>Position (starts at 0) <input id="pos" type="number" min="0" placeholder="e.g. 2"></label>
-    <label>Step delay (ms) <input id="spd" type="range" min="150" max="1200" value="500"></label>
-    <div class="grp"><h3>Insert</h3>
-      <button data-op="insHead">At beginning</button>
-      <button data-op="insTail">At end</button>
-      <button data-op="insPos">At position</button>
+
+  <!-- Header & Mode Switcher -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">⛓️</span>
+        <div>
+          <h1>Linked List Visualizer</h1>
+          <p id="mode-tagline" class="tagline">One-directional chain: each node holds DATA and NEXT; TAIL-&gt;next = NULL.</p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Linked List Types">
+        <button class="tab-btn active" data-type="singly" role="tab" aria-selected="true">Singly</button>
+        <button class="tab-btn" data-type="doubly" role="tab" aria-selected="false">Doubly</button>
+        <button class="tab-btn" data-type="circular-singly" role="tab" aria-selected="false">Circular Singly</button>
+        <button class="tab-btn" data-type="circular-doubly" role="tab" aria-selected="false">Circular Doubly</button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="learning-toggle" class="pill-btn" aria-pressed="false" title="Toggle beginner-friendly step explanations">
+          <span class="pill-dot"></span>
+          <span>Learning Mode: <strong id="learning-state">OFF</strong></span>
+        </button>
+        <a href="#comparison-section" class="pill-btn pill-link">Compare Types ↓</a>
+      </div>
     </div>
-    <div class="grp"><h3>Delete</h3>
-      <button data-op="delHead" class="danger">From beginning</button>
-      <button data-op="delTail" class="danger">From end</button>
-      <button data-op="delPos" class="danger">At position</button>
-      <button data-op="delVal" class="danger">By value</button>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT SIDEBAR: Operations & Inputs -->
+    <aside class="card controls-panel">
+      <div class="panel-heading">
+        <h2>Operations</h2>
+        <button id="btn-sample" class="mini-btn" type="button" title="Reset to [10, 20, 30]">Load Sample</button>
+      </div>
+
+      <div class="input-pair">
+        <label class="field-label" for="val-input">
+          Value
+          <input id="val-input" type="number" placeholder="e.g. 25" autocomplete="off" />
+        </label>
+        <label class="field-label" for="pos-input">
+          Position (0-based)
+          <input id="pos-input" type="number" min="0" placeholder="e.g. 1" autocomplete="off" />
+        </label>
+      </div>
+
+      <div class="op-section">
+        <h3>Insert</h3>
+        <div class="btn-grid">
+          <button class="op-btn op-insert" data-op="insHead">At Beginning</button>
+          <button class="op-btn op-insert" data-op="insTail">At End</button>
+          <button class="op-btn op-insert span-2" data-op="insPos">At Position</button>
+        </div>
+      </div>
+
+      <div class="op-section">
+        <h3>Delete</h3>
+        <div class="btn-grid">
+          <button class="op-btn op-delete" data-op="delHead">From Beginning</button>
+          <button class="op-btn op-delete" data-op="delTail">From End</button>
+          <button class="op-btn op-delete" data-op="delPos">At Position</button>
+          <button class="op-btn op-delete" data-op="delVal">By Value</button>
+        </div>
+      </div>
+
+      <div class="op-section">
+        <h3>Search, Traverse &amp; Transform</h3>
+        <div class="btn-grid">
+          <button class="op-btn op-info" data-op="search">Search Value</button>
+          <button class="op-btn op-warn" data-op="reverse">Reverse List</button>
+          <button class="op-btn op-info" data-op="traverseFwd">Traverse ➔</button>
+          <button class="op-btn op-info" id="btn-traverse-bwd" data-op="traverseBwd">Traverse ⬅</button>
+          <button class="op-btn op-danger span-2" data-op="clear">Clear List</button>
+        </div>
+      </div>
+
+      <!-- Beginner Tips Box (Highlighted in Learning Mode) -->
+      <div id="learning-tip" class="learning-tip hidden">
+        <strong>🎓 Learning Mode Active:</strong>
+        <p>Every step uses simple analogies and pauses cleanly so you can step forward/backward and inspect why each pointer changes.</p>
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE: Visualization + Inspector + Explanations + Code -->
+    <div class="main-column">
+
+      <!-- Status / Validation Message Banner -->
+      <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+      <!-- Visualization Stage Card -->
+      <section class="card viz-card">
+        <div class="viz-top">
+          <div class="viz-title-wrap">
+            <h2 id="viz-title">Singly Linked List</h2>
+            <span id="type-badge" class="type-badge">Linear • 1-Way</span>
+          </div>
+
+          <div class="info-strip">
+            <div class="stat-pill"><span>Length</span><b id="info-len">0</b></div>
+            <div class="stat-pill"><span>HEAD</span><b id="info-head">NULL</b></div>
+            <div class="stat-pill"><span>TAIL</span><b id="info-tail">NULL</b></div>
+            <div class="stat-pill"><span>isEmpty</span><b id="info-empty">true</b></div>
+            <div class="stat-pill"><span>Circular</span><b id="info-circular">No</b></div>
+          </div>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="playback-bar">
+          <div class="playback-buttons">
+            <button id="btn-prev" class="pb-btn" type="button" title="Previous Step" disabled>⏮ Prev</button>
+            <button id="btn-play" class="pb-btn pb-primary" type="button" title="Play / Pause" disabled>▶ Play</button>
+            <button id="btn-next" class="pb-btn" type="button" title="Next Step" disabled>⏭ Next</button>
+            <button id="btn-reset" class="pb-btn" type="button" title="Reset to before operation" disabled>↺ Reset</button>
+          </div>
+          <span id="step-indicator" class="step-indicator">Ready</span>
+          <label class="speed-control" for="speed-slider">
+            <span>Speed</span>
+            <span class="speed-end">Slow</span>
+            <input id="speed-slider" type="range" min="200" max="1500" step="50" value="750" />
+            <span class="speed-end">Fast</span>
+          </label>
+        </div>
+
+        <!-- Visualization Canvas -->
+        <div id="viz-stage" class="viz-stage">
+          <!-- Floating node allocation area -->
+          <div id="floating-zone" class="floating-zone hidden"></div>
+
+          <!-- Scrollable track with SVG overlay -->
+          <div id="canvas-scroll" class="canvas-scroll">
+            <svg id="arrow-svg" class="arrow-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div id="node-track" class="node-track"></div>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend-bar">
+          <span class="leg-item"><i class="dot dot-next"></i> NEXT pointer</span>
+          <span class="leg-item" id="leg-prev"><i class="dot dot-prev"></i> PREV pointer</span>
+          <span class="leg-item" id="leg-circ"><i class="dot dot-circ"></i> Circular Link</span>
+          <span class="leg-item"><i class="dot dot-cur"></i> Active / Current</span>
+          <span class="leg-item"><i class="dot dot-found"></i> Found / Inserted</span>
+          <span class="leg-item"><i class="dot dot-del"></i> Deleting</span>
+          <span class="leg-hint">Tip: Click any node to inspect its pointers</span>
+        </div>
+
+        <!-- Interactive Pointer Inspector -->
+        <div class="inspector-bar" id="inspector-bar">
+          <div class="inspector-header">
+            <span class="inspector-title">🔍 Pointer Inspector</span>
+            <span id="insp-role" class="insp-role">Click any node above to inspect</span>
+          </div>
+          <div class="inspector-grid">
+            <div class="insp-cell"><span>Memory ID</span><b id="insp-addr">—</b></div>
+            <div class="insp-cell"><span>Position</span><b id="insp-pos">—</b></div>
+            <div class="insp-cell"><span>DATA</span><b id="insp-data">—</b></div>
+            <div class="insp-cell" id="insp-prev-wrap"><span>PREV</span><b id="insp-prev">—</b></div>
+            <div class="insp-cell"><span>NEXT</span><b id="insp-next">—</b></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Educational Panels: Explanation + C Code + Complexity + Log -->
+      <div class="edu-grid">
+        <!-- Step-by-Step Explanation Panel -->
+        <section class="card explanation-card">
+          <div class="panel-heading">
+            <h2>Step Explanation</h2>
+            <span id="exp-mode-badge" class="mode-chip">Standard</span>
+          </div>
+          <div id="explanation-body" class="explanation-body">
+            <div class="exp-row">
+              <span class="exp-label">Operation</span>
+              <span class="exp-val" id="exp-op">Ready</span>
+            </div>
+            <div class="exp-row">
+              <span class="exp-label">Affected Node(s)</span>
+              <span class="exp-val" id="exp-node">—</span>
+            </div>
+            <div class="exp-row">
+              <span class="exp-label">Pointer Changes</span>
+              <div class="exp-chips" id="exp-ptrs"><span class="ptr-chip muted">Run any operation to see pointer updates</span></div>
+            </div>
+            <div class="exp-row">
+              <span class="exp-label" id="exp-why-label">Why It Happens</span>
+              <p class="exp-reason" id="exp-reason">Select an operation on the left. Use Prev / Next / Play to inspect every pointer update.</p>
+            </div>
+            <div class="exp-row">
+              <span class="exp-label">Result</span>
+              <span class="exp-result" id="exp-result">—</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- C Code & Complexity Panel -->
+        <section class="card code-card">
+          <div class="panel-heading">
+            <h2>C Implementation</h2>
+            <span id="code-op-title" class="code-op-title">struct Node</span>
+          </div>
+
+          <!-- Complexity Bar -->
+          <div class="complexity-strip">
+            <div class="cx-box"><span>Best Time</span><b id="cx-best">O(1)</b></div>
+            <div class="cx-box"><span>Worst Time</span><b id="cx-worst">O(n)</b></div>
+            <div class="cx-box"><span>Space</span><b id="cx-space">O(1)</b></div>
+          </div>
+          <p id="cx-note" class="cx-note">Run an operation to see its C pointer logic and complexity breakdown.</p>
+
+          <!-- Struct Definition -->
+          <pre id="struct-preview" class="struct-preview"></pre>
+
+          <!-- Operation Code with Line Highlights -->
+          <div id="code-lines" class="code-lines" aria-label="C code lines"></div>
+        </section>
+      </div>
+
+      <!-- Operation Log -->
+      <section class="card log-card">
+        <div class="panel-heading">
+          <h2>Operation Log</h2>
+          <button id="btn-clear-log" class="mini-btn" type="button">Clear Log</button>
+        </div>
+        <ul id="op-log" class="op-log"></ul>
+      </section>
+
     </div>
-    <div class="grp"><h3>Other</h3>
-      <button data-op="search">Search value</button>
-      <button data-op="traverse">Traverse</button>
-      <button data-op="reverse">Reverse</button>
-      <button data-op="clear" class="danger">Clear</button>
+  </main>
+
+  <!-- Full-Width Comparison & Complexity Reference Section -->
+  <section id="comparison-section" class="comparison-wrapper">
+    <div class="card comparison-card">
+      <div class="panel-heading">
+        <h2>Linked List Types &amp; Complexity Comparison</h2>
+        <span class="comp-sub">Side-by-side reference across all 4 structures</span>
+      </div>
+
+      <h3 class="subtable-title">1. Structural &amp; Pointer Differences</h3>
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Node Fields</th>
+              <th>Traversal</th>
+              <th>TAIL-&gt;next</th>
+              <th>HEAD-&gt;prev</th>
+              <th>Memory Overhead</th>
+              <th>Common Use Cases</th>
+            </tr>
+          </thead>
+          <tbody id="struct-comp-body"></tbody>
+        </table>
+      </div>
+
+      <h3 class="subtable-title">2. Time Complexity Comparison (Best / Worst)</h3>
+      <p class="table-note">* Maintaining a <code>TAIL</code> pointer enables <code>O(1)</code> Insert at End across all four types. Delete from End is <code>O(1)</code> only in Doubly &amp; Circular Doubly because <code>TAIL-&gt;prev</code> is directly accessible.</p>
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Operation</th>
+              <th>Singly</th>
+              <th>Doubly</th>
+              <th>Circular Singly</th>
+              <th>Circular Doubly</th>
+            </tr>
+          </thead>
+          <tbody id="cx-comp-body"></tbody>
+        </table>
+      </div>
     </div>
   </section>
-  <section class="card viz">
-    <div class="info">
-      <div>Length: <b id="i-len">0</b></div>
-      <div>Head: <b id="i-head">NULL</b></div>
-      <div>Tail: <b id="i-tail">NULL</b></div>
-      <div>Empty: <b id="i-empty">Yes</b></div>
-    </div>
-    <div id="list"></div>
-  </section>
-  <div class="bottom">
-    <section class="card"><h2>Operation log</h2><ul id="log"></ul></section>
-    <section class="card"><h2>C code</h2><pre id="code"></pre><div id="cx"></div></section>
-  </div>
-</main>
-<div id="toast"></div>
-<script src="script.js"></script>
+
+  <div id="toast" class="toast" role="alert"></div>
+
+  <script src="linked-lists.js"></script>
+  <script src="c-snippets.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
