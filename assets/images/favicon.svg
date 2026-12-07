@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="dsa-bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#dsa-bg)"/>
+  <line x1="32" y1="20" x2="19" y2="41" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round"/>
+  <line x1="32" y1="20" x2="45" y2="41" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round"/>
+  <line x1="19" y1="41" x2="45" y2="41" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round"/>
+  <circle cx="32" cy="19" r="6.5" fill="#ffffff"/>
+  <circle cx="19" cy="42" r="5.5" fill="#e0f2fe"/>
+  <circle cx="45" cy="42" r="5.5" fill="#ccfbf1"/>
+</svg>

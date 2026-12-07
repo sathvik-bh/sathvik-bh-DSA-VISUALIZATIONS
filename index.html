@@ -1,1 +1,439 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DSA Visualizer</title><link rel="stylesheet" href="visualizer-assets/style.css"><main><header><h1>DSA Visualizer</h1><p>Learn data structures through interactive operations.</p></header><section class="cards"><a href="LINKED%20LIST/index.html">Linked List →</a><a href="BINARY%20TREE/index.html">Binary Tree →</a><a href="BINARY%20SEARCH%20TREE/index.html">Binary Search Tree →</a><a href="AVL%20TREE/index.html">Avl Tree →</a><a href="SPARSE%20MATRIX/index.html">Sparse Matrix →</a></section><section><h2>Existing projects</h2><a href="https://github.com/sathvik-bh/sathvik-bh-DSA-VISUALIZATIONS">Stack, Queue, Tower of Hanoi and original linked list source</a></section></main></html>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Visualizations — Learn Data Structures Through Interactive Visualizations</title>
+  <meta name="description" content="DSA Visualizations is an interactive computer science learning platform featuring live visualizers for Linked Lists, Sparse Matrices, Binary Trees, BSTs, AVL Trees, Traversals, Stacks, Queues, and Tower of Hanoi." />
+  <link rel="icon" type="image/svg+xml" href="./assets/images/favicon.svg" />
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+  <script defer src="./assets/js/modules-data.js"></script>
+  <script defer src="./assets/js/previews.js"></script>
+  <script defer src="./assets/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- ==================== NAVIGATION BAR ==================== -->
+  <header class="site-header">
+    <div class="container nav-container">
+      <a href="#hero" class="brand" aria-label="DSA Visualizations Home">
+        <img src="./assets/images/favicon.svg" alt="" class="brand-logo" width="38" height="38" />
+        <span class="brand-text-wrap">
+          <span>DSA Visualizations</span>
+          <span class="brand-sub">Interactive CS Learning Platform</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#hero" class="nav-link">Home</a>
+        <a href="#visualizations" class="nav-link">Visualizations</a>
+        <a href="#learning" class="nav-link">Learning</a>
+        <a href="#developer" class="nav-link">About Project</a>
+        <a href="https://github.com/sathvik-bh/sathvik-bh-DSA-VISUALIZATIONS" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub ↗</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-accent-outline btn-sm" data-open-presentation title="Open Classroom Presentation Mode">
+          🎓 Present
+        </button>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle Light or Dark Theme">
+          <span data-theme-icon aria-hidden="true">🌙</span>
+          <span data-theme-label>Dark</span>
+        </button>
+      </div>
+
+      <button type="button" id="mobile-menu-btn" class="icon-btn mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav">
+        ☰
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile Navigation">
+    <a href="#hero" class="nav-link">Home</a>
+    <a href="#visualizations" class="nav-link">Visualizations</a>
+    <a href="#learning" class="nav-link">Learning</a>
+    <a href="#developer" class="nav-link">About Project</a>
+    <a href="https://github.com/sathvik-bh/sathvik-bh-DSA-VISUALIZATIONS" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub Repository ↗</a>
+    <div class="mobile-nav-actions">
+      <button type="button" class="btn btn-accent-outline btn-sm" data-open-presentation data-close-mobile>
+        🎓 Presentation Mode
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle Light or Dark Theme">
+        <span data-theme-icon aria-hidden="true">🌙</span>
+        <span data-theme-label>Dark</span>
+      </button>
+    </div>
+  </nav>
+
+  <main id="main-content">
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="hero" class="hero">
+      <div class="hero-bg-grid" aria-hidden="true"></div>
+
+      <div class="container hero-grid">
+        <div class="glass-card hero-content">
+          <div class="hero-eyebrow">
+            <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+            <span>Interactive Computer Science Platform</span>
+          </div>
+
+          <h1 class="hero-title">DSA Visualizations</h1>
+          <p class="hero-subtitle">Learn Data Structures Through Interactive Visualizations</p>
+          <p class="hero-description">
+            Master fundamental linear structures, sparse matrices, self-balancing trees, traversals, and recursive algorithms through live visual animations, step-by-step execution, and projector-ready demonstrations.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#visualizations" class="btn btn-primary">Explore Visualizations ↓</a>
+            <a href="https://github.com/sathvik-bh/sathvik-bh-DSA-VISUALIZATIONS" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              View GitHub Repository ↗
+            </a>
+            <button type="button" class="btn btn-accent-outline" data-open-presentation>
+              🎓 Presentation Mode
+            </button>
+          </div>
+
+          <div class="hero-highlights">
+            <span><i class="dot" aria-hidden="true"></i> 9 Interactive Modules</span>
+            <span><i class="dot" aria-hidden="true"></i> Pure Vanilla HTML, CSS &amp; JS</span>
+            <span><i class="dot" aria-hidden="true"></i> Classroom &amp; Interview Ready</span>
+          </div>
+        </div>
+
+        <!-- Interactive 3D-Style Data Structures Stage -->
+        <div class="hero-stage-wrap">
+          <div id="hero-3d-stage" class="hero-3d-stage" aria-label="Interactive 3D-styled data structure showcase">
+            <div class="stage-header">
+              <span class="stage-badge">Interactive 3D Workspace Preview</span>
+              <div class="stage-pills">
+                <span class="stage-pill">Trees</span>
+                <span class="stage-pill">Pointers</span>
+                <span class="stage-pill">LIFO / FIFO</span>
+                <span class="stage-pill">Matrix</span>
+              </div>
+            </div>
+
+            <div class="hero-3d-canvas" aria-hidden="true">
+              <!-- Floating Tree Nodes -->
+              <div class="ds-3d-widget ds-tree-widget">
+                <div class="ds-widget-label">Balanced Tree</div>
+                <svg viewBox="0 0 200 94" width="100%" height="84">
+                  <line x1="100" y1="18" x2="54" y2="52" class="pv-edge" />
+                  <line x1="100" y1="18" x2="146" y2="52" class="pv-edge" />
+                  <line x1="54" y1="52" x2="30" y2="80" class="pv-edge" />
+                  <line x1="54" y1="52" x2="78" y2="80" class="pv-edge" />
+                  <circle cx="100" cy="18" r="13" class="pv-node pv-trav-4" />
+                  <text x="100" y="18" class="pv-text">50</text>
+                  <circle cx="54" cy="52" r="12" class="pv-node pv-trav-2" />
+                  <text x="54" y="52" class="pv-text">30</text>
+                  <circle cx="146" cy="52" r="12" class="pv-node pv-trav-5" />
+                  <text x="146" y="52" class="pv-text">70</text>
+                  <circle cx="30" cy="80" r="10" class="pv-node pv-trav-1" />
+                  <text x="30" y="80" class="pv-text">20</text>
+                  <circle cx="78" cy="80" r="10" class="pv-node pv-trav-3" />
+                  <text x="78" y="80" class="pv-text">40</text>
+                </svg>
+              </div>
+
+              <!-- Floating Linked List Connections -->
+              <div class="ds-3d-widget ds-list-widget">
+                <div class="ds-widget-label">Linked List Pointers</div>
+                <div class="mini-ll-row">
+                  <div class="mini-ll-node"><span>12</span><span>*</span></div>
+                  <span class="mini-ll-arrow">→</span>
+                  <div class="mini-ll-node"><span>24</span><span>*</span></div>
+                  <span class="mini-ll-arrow">→</span>
+                  <div class="mini-ll-node"><span>36</span><span>∅</span></div>
+                </div>
+              </div>
+
+              <!-- Floating Stack Blocks -->
+              <div class="ds-3d-widget ds-stack-widget">
+                <div class="ds-widget-label">Stack (LIFO)</div>
+                <div class="hero-stack-col">
+                  <div class="hero-stack-block">A</div>
+                  <div class="hero-stack-block">B</div>
+                  <div class="hero-stack-block is-top">C ↑</div>
+                </div>
+              </div>
+
+              <!-- Floating Queue Elements -->
+              <div class="ds-3d-widget ds-queue-widget">
+                <div class="ds-widget-label">Queue (FIFO)</div>
+                <div class="hero-queue-row">
+                  <span class="hero-q-cell is-front">Q1</span>
+                  <span class="hero-q-cell">Q2</span>
+                  <span class="hero-q-cell">Q3</span>
+                </div>
+              </div>
+
+              <!-- Floating Matrix Cells -->
+              <div class="ds-3d-widget ds-matrix-widget">
+                <div class="ds-widget-label">Sparse Matrix</div>
+                <div class="hero-matrix-grid">
+                  <span class="hero-m-cell nz">9</span>
+                  <span class="hero-m-cell">0</span>
+                  <span class="hero-m-cell">0</span>
+                  <span class="hero-m-cell">0</span>
+                  <span class="hero-m-cell nz">4</span>
+                  <span class="hero-m-cell">0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PROJECT STATISTICS ==================== -->
+    <section id="stats-section" class="stats-section" aria-label="Project Statistics">
+      <div class="container">
+        <div class="stats-grid">
+          <article class="glass-card stat-card">
+            <div class="stat-value" id="stat-modules">9</div>
+            <div class="stat-label">Visualization Modules</div>
+            <div class="stat-meta">Independently built interactive studios</div>
+          </article>
+
+          <article class="glass-card stat-card">
+            <div class="stat-value" id="stat-categories">5</div>
+            <div class="stat-label">Data Structure Categories</div>
+            <div class="stat-meta">Linear, Non-Linear, Matrix, Tree &amp; Recursion</div>
+          </article>
+
+          <article class="glass-card stat-card">
+            <div class="stat-value" id="stat-deployed">6</div>
+            <div class="stat-label">Independently Deployed Apps</div>
+            <div class="stat-meta">Hosted live on Netlify + 3 local modules</div>
+          </article>
+
+          <article class="glass-card stat-card">
+            <div class="stat-value" id="stat-frontend">100%</div>
+            <div class="stat-label">Frontend-Only Architecture</div>
+            <div class="stat-meta">Zero backend, database, or API key needed</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISUALIZATION MODULES ==================== -->
+    <section id="visualizations" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Interactive Directory</span>
+            <h2 class="section-title">Explore Visualization Modules</h2>
+            <p class="section-subtitle">
+              Search by data structure, operation, or category. Each module opens in a dedicated tab so this central hub stays accessible.
+            </p>
+          </div>
+        </div>
+
+        <!-- Search and Category Filters -->
+        <div class="glass-card filter-toolbar" role="region" aria-label="Filter visualization modules">
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <span class="search-icon" aria-hidden="true">🔍</span>
+              <label for="viz-search" class="sr-only">Search visualization modules</label>
+              <input
+                id="viz-search"
+                type="search"
+                class="search-input"
+                placeholder="Search modules or operations (e.g., AVL, rotation, Morris, push, CSR)..."
+                autocomplete="off"
+              />
+              <button type="button" id="search-clear-btn" class="search-clear-btn" aria-label="Clear search">✕</button>
+            </div>
+            <div id="results-summary" class="results-summary" aria-live="polite">Showing 9 of 9 visualizations</div>
+          </div>
+
+          <div id="category-filters" class="category-pills" role="group" aria-label="Category filters"></div>
+        </div>
+
+        <!-- Cards Grid -->
+        <div id="cards-grid" class="cards-grid"></div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="glass-card empty-state" hidden>
+          <h3>No matching visualization modules found</h3>
+          <p>Try clearing your search term or switching back to the All category filter.</p>
+          <button type="button" id="empty-reset-btn" class="btn btn-primary">Reset Search &amp; Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== WHY THIS PROJECT ==================== -->
+    <section id="learning" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Pedagogical Design</span>
+            <h2 class="section-title">Why This Project?</h2>
+            <p class="section-subtitle">
+              Built to bridge the gap between textbook diagrams and real algorithm execution for engineering students, instructors, and technical interviews.
+            </p>
+          </div>
+        </div>
+
+        <div class="features-grid">
+          <article class="glass-card feature-card">
+            <div class="feature-icon" aria-hidden="true">🧭</div>
+            <h3>Interactive Learning</h3>
+            <p>Manipulate live data structures directly—insert nodes, trigger rotations, push/pop elements, or move disks rather than reading static slides.</p>
+            <div class="feature-modules">Supported across all 9 modules</div>
+          </article>
+
+          <article class="glass-card feature-card">
+            <div class="feature-icon" aria-hidden="true">⏯</div>
+            <h3>Step-by-Step Algorithm Visualization</h3>
+            <p>Control playback speed, step forward and backward, and inspect intermediate states as algorithms traverse, rebalance, or compress data.</p>
+            <div class="feature-modules">Timeline &amp; step controls in Tree, List, Sparse Matrix &amp; Hanoi studios</div>
+          </article>
+
+          <article class="glass-card feature-card">
+            <div class="feature-icon" aria-hidden="true">💻</div>
+            <h3>Live C Code Highlighting</h3>
+            <p>Watch active lines of C implementation highlight in sync with visual steps, paired with C code snippets across linear and recursive modules.</p>
+            <div class="feature-modules">Line-synced C: Linked List, Sparse Matrix, Binary Tree, BST, AVL, Traversal</div>
+          </article>
+
+          <article class="glass-card feature-card">
+            <div class="feature-icon" aria-hidden="true">🧠</div>
+            <h3>Animated Memory &amp; Pointer Simulation</h3>
+            <p>Visualize simulated heap addresses, pointer reassignments, recursion call stacks, and dense-vs-compressed byte footprints.</p>
+            <div class="feature-modules">Supported in Linked List, Sparse Matrix, Binary Tree, BST, AVL &amp; Traversal</div>
+          </article>
+
+          <article class="glass-card feature-card">
+            <div class="feature-icon" aria-hidden="true">📊</div>
+            <h3>Complexity Analysis &amp; Challenges</h3>
+            <p>Compare time and auxiliary space complexity side by side, and test understanding with interactive quizzes and node-prediction drills.</p>
+            <div class="feature-modules">Challenge Arenas in Linked List, BST, AVL Tree &amp; BST Traversal</div>
+          </article>
+
+          <article class="glass-card feature-card">
+            <div class="feature-icon" aria-hidden="true">🎓</div>
+            <h3>College Presentation Capabilities</h3>
+            <p>Projector-friendly light theme, high-contrast typography, and dedicated full-screen slide decks built for classroom lectures and demos.</p>
+            <div class="feature-modules">Homepage Presentation Mode + built-in decks in 6 studios</div>
+          </article>
+        </div>
+
+        <div class="pres-callout">
+          <div>
+            <h3>Classroom &amp; Projector Presentation Mode</h3>
+            <p>Present all 9 data structure modules in a distraction-free, full-screen classroom deck with large readable previews and one-click module launching.</p>
+          </div>
+          <button type="button" class="btn btn-primary" data-open-presentation>
+            🎓 Launch Presentation Mode
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DEVELOPER SECTION ==================== -->
+    <section id="developer" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">About Project &amp; Author</span>
+            <h2 class="section-title">Developer Profile</h2>
+          </div>
+        </div>
+
+        <article class="glass-card developer-card">
+          <div class="dev-avatar" aria-hidden="true">SB</div>
+          <div class="dev-info">
+            <h3>Sathvik B H</h3>
+            <div class="dev-meta-list">
+              <span>Department: Artificial Intelligence and Machine Learning</span>
+              <span>•</span>
+              <span>Institution: Global Academy of Technology, Bengaluru</span>
+              <span>•</span>
+              <span>Project: DSA Visualizations</span>
+            </div>
+            <p class="dev-bio">
+              DSA Visualizations was developed to help engineering students understand complex data structures and algorithms through interactive visual demonstrations—connecting abstract pointer mechanics, tree rotations, matrix compression, and recursive execution to clear visual feedback.
+            </p>
+            <div class="dev-actions">
+              <a href="https://github.com/sathvik-bh" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                GitHub Profile ↗
+              </a>
+              <a href="https://github.com/sathvik-bh/sathvik-bh-DSA-VISUALIZATIONS" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                Project Repository ↗
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3 class="footer-title">DSA Visualizations</h3>
+          <p class="footer-desc">
+            An interactive computer science learning platform featuring visualizers for linear structures, sparse matrices, trees, traversals, and recursive algorithms.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Quick Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="#hero">Home</a></li>
+            <li><a href="#visualizations">Visualizations</a></li>
+            <li><a href="#learning">Learning &amp; Features</a></li>
+            <li><a href="#developer">About Project</a></li>
+            <li><button type="button" class="footer-link-btn" data-open-presentation>Presentation Mode</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Project &amp; Developer</h4>
+          <ul class="footer-links">
+            <li>Developer: <strong>Sathvik B H</strong></li>
+            <li>AIML, Global Academy of Technology, Bengaluru</li>
+            <li>
+              <a href="https://github.com/sathvik-bh/sathvik-bh-DSA-VISUALIZATIONS" target="_blank" rel="noopener noreferrer">
+                GitHub Repository ↗
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Sathvik B H. Licensed under the MIT License.</span>
+        <span>Built with Vanilla HTML, CSS &amp; JavaScript</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== FULL-SCREEN PRESENTATION MODE OVERLAY ==================== -->
+  <div id="pres-overlay" class="pres-overlay" role="dialog" aria-modal="true" aria-label="College Presentation Mode" aria-hidden="true">
+    <div class="pres-topbar">
+      <div class="pres-brand-group">
+        <span class="pres-pill">Presentation Mode</span>
+        <strong>DSA Visualizations</strong>
+        <span id="pres-counter" class="pres-counter">Slide 1 / 11</span>
+      </div>
+
+      <div class="pres-controls">
+        <button type="button" id="pres-prev-btn" class="btn btn-secondary btn-sm">◀ Previous</button>
+        <button type="button" id="pres-next-btn" class="btn btn-primary btn-sm">Next ▶</button>
+        <button type="button" id="pres-fullscreen-btn" class="btn btn-secondary btn-sm" title="Toggle Browser Fullscreen">⛶ Fullscreen</button>
+        <button type="button" id="pres-exit-btn" class="btn btn-accent-outline btn-sm">✕ Return to Homepage</button>
+      </div>
+    </div>
+
+    <div id="pres-stage" class="pres-stage"></div>
+
+    <div id="pres-dock" class="pres-dock" aria-label="Slide selector"></div>
+  </div>
+</body>
+</html>
