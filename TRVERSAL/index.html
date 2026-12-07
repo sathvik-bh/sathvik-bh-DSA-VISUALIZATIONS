@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tree Traversal Visualizer — Interactive DSA Learning Platform</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="ttv-body">
+  <div id="ttv-app" class="ttv-app">
+    <!-- Top Header -->
+    <header class="ttv-header">
+      <div class="ttv-brand">
+        <div class="ttv-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32">
+            <line x1="18" y1="9" x2="9" y2="25" stroke="currentColor" stroke-width="2.5" opacity="0.55"/>
+            <line x1="18" y1="9" x2="27" y2="25" stroke="currentColor" stroke-width="2.5" opacity="0.55"/>
+            <circle cx="18" cy="8" r="5" fill="#3b82f6"/>
+            <circle cx="9" cy="26" r="5" fill="#22c55e"/>
+            <circle cx="27" cy="26" r="5" fill="#a855f7"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="ttv-title">Tree Traversal Visualizer</h1>
+          <p class="ttv-subtitle">Interactive 3D-Style Binary Tree Algorithms, Call Stack, Morris &amp; C Code Studio</p>
+        </div>
+      </div>
+
+      <nav class="ttv-nav" aria-label="Primary Views">
+        <button class="ttv-nav-btn is-active" data-view="visualizer">Visualizer</button>
+        <button class="ttv-nav-btn" data-view="comparison">Comparison Studio</button>
+        <button class="ttv-nav-btn" data-view="morris">Morris Studio</button>
+        <button class="ttv-nav-btn" data-view="expression">Expression Lab</button>
+        <button class="ttv-nav-btn" data-view="reconstruction">Reconstruction</button>
+        <button class="ttv-nav-btn" data-view="learn">Learn &amp; Complexity</button>
+        <button class="ttv-nav-btn" data-view="challenge">Challenge Arena</button>
+        <button class="ttv-nav-btn ttv-nav-pres" data-view="presentation">&#127891; Presentation</button>
+      </nav>
+
+      <div class="ttv-header-actions">
+        <button class="ttv-btn ttv-btn-sm" id="ttv-toggle-3d" title="Toggle 2D / 3D-Style Nodes">3D: ON</button>
+        <button class="ttv-btn ttv-btn-sm" id="ttv-toggle-theme" title="Toggle Light / Dark Theme">&#9788; Light</button>
+        <button class="ttv-btn ttv-btn-sm" id="ttv-help-btn" title="Keyboard Shortcuts">?</button>
+      </div>
+    </header>
+
+    <!-- View 1: Main Visualizer Workspace -->
+    <main id="view-visualizer" class="ttv-view is-active">
+      <div class="ttv-workspace">
+        <!-- Left Sidebar: Algorithm & Tree Builder -->
+        <aside class="ttv-sidebar-left" aria-label="Controls and Tree Builder">
+          <section class="ttv-panel">
+            <div class="ttv-panel-head">
+              <h3>1. Traversal Algorithm</h3>
+              <span id="ttv-algo-group-badge" class="ttv-badge">Standard Traversal</span>
+            </div>
+            <label class="ttv-sr-only" for="ttv-algo-select">Select Traversal Algorithm</label>
+            <select id="ttv-algo-select" class="ttv-select ttv-select-full"></select>
+            <div id="ttv-algo-meta" class="ttv-algo-meta"></div>
+          </section>
+
+          <section class="ttv-panel">
+            <div class="ttv-panel-head">
+              <h3>2. Tree Builder</h3>
+              <div class="ttv-btn-group">
+                <button class="ttv-btn ttv-btn-xs" id="ttv-undo-btn" title="Undo (Ctrl+Z)">&#8630; Undo</button>
+                <button class="ttv-btn ttv-btn-xs" id="ttv-redo-btn" title="Redo (Ctrl+Y)">&#8631; Redo</button>
+              </div>
+            </div>
+
+            <div class="ttv-field">
+              <label for="ttv-example-select">Predefined Examples</label>
+              <select id="ttv-example-select" class="ttv-select ttv-select-full"></select>
+            </div>
+
+            <div class="ttv-field">
+              <label for="ttv-level-input">Level-Order Input (use <code>null</code> for gaps)</label>
+              <div class="ttv-inline-form">
+                <input id="ttv-level-input" class="ttv-input" type="text" value="1, 2, 3, 4, 5, 6, 7" placeholder="e.g. 1, 2, 3, null, 5">
+                <button class="ttv-btn ttv-btn-primary ttv-btn-sm" id="ttv-level-build">Build</button>
+              </div>
+            </div>
+
+            <div class="ttv-field">
+              <label>Quick Generators <span class="ttv-muted">(Nodes: <input id="ttv-gen-count" type="number" min="1" max="25" value="9" class="ttv-num-mini">)</span></label>
+              <div class="ttv-gen-grid">
+                <button class="ttv-btn ttv-btn-xs" data-gen="random">Random</button>
+                <button class="ttv-btn ttv-btn-xs" data-gen="balanced">Balanced</button>
+                <button class="ttv-btn ttv-btn-xs" data-gen="bst">BST</button>
+                <button class="ttv-btn ttv-btn-xs" data-gen="complete">Complete</button>
+                <button class="ttv-btn ttv-btn-xs" data-gen="perfect">Perfect</button>
+                <button class="ttv-btn ttv-btn-xs" data-gen="left-skewed">Left Skew</button>
+                <button class="ttv-btn ttv-btn-xs" data-gen="right-skewed">Right Skew</button>
+                <button class="ttv-btn ttv-btn-xs ttv-btn-danger" id="ttv-clear-tree">Clear</button>
+              </div>
+            </div>
+
+            <div class="ttv-node-editor">
+              <div class="ttv-node-editor-head">
+                <strong>Selected Node:</strong>
+                <span id="ttv-selected-badge" class="ttv-chip">None</span>
+              </div>
+              <div class="ttv-inline-form">
+                <input id="ttv-node-val-input" class="ttv-input" type="number" value="8" placeholder="Integer value">
+                <button class="ttv-btn ttv-btn-xs ttv-btn-primary" id="ttv-ins-left">+ Left</button>
+                <button class="ttv-btn ttv-btn-xs ttv-btn-primary" id="ttv-ins-right">+ Right</button>
+              </div>
+              <div class="ttv-inline-form" style="margin-top:6px;">
+                <button class="ttv-btn ttv-btn-xs" id="ttv-edit-node">Update Value</button>
+                <button class="ttv-btn ttv-btn-xs ttv-btn-danger" id="ttv-del-node">Delete Subtree</button>
+              </div>
+              <div id="ttv-tree-err" class="ttv-error-inline" style="display:none;"></div>
+            </div>
+
+            <div class="ttv-field" style="margin-top:10px;">
+              <label>Import / Export</label>
+              <div class="ttv-gen-grid">
+                <button class="ttv-btn ttv-btn-xs" id="ttv-export-json">Export JSON</button>
+                <button class="ttv-btn ttv-btn-xs" id="ttv-import-json-btn">Import JSON</button>
+                <button class="ttv-btn ttv-btn-xs" id="ttv-export-png">Save PNG</button>
+                <button class="ttv-btn ttv-btn-xs" id="ttv-export-svg">Save SVG</button>
+              </div>
+              <input type="file" id="ttv-import-file" accept=".json,application/json" style="display:none;">
+            </div>
+
+            <details class="ttv-history-details">
+              <summary>Operation History</summary>
+              <ul id="ttv-op-history" class="ttv-op-history"></ul>
+            </details>
+          </section>
+        </aside>
+
+        <!-- Center Stage: Tree Canvas, Controls, Animated Output -->
+        <section class="ttv-stage">
+          <!-- Playback Controls -->
+          <div class="ttv-playback-bar">
+            <div class="ttv-btn-group">
+              <button class="ttv-btn ttv-btn-primary" id="ttv-play-btn" title="Play / Pause (Space)">&#9654; Play</button>
+              <button class="ttv-btn" id="ttv-prev-btn" title="Previous Step (Left Arrow)">&#9664; Prev</button>
+              <button class="ttv-btn" id="ttv-next-btn" title="Next Step (Right Arrow)">Next &#9654;</button>
+              <button class="ttv-btn" id="ttv-restart-btn" title="Restart">&#8634;</button>
+              <button class="ttv-btn" id="ttv-finish-btn" title="Jump to End">&#9197;</button>
+              <button class="ttv-btn" id="ttv-reset-btn" title="Reset Playback (R)">Reset</button>
+            </div>
+
+            <div class="ttv-timeline-wrap">
+              <input id="ttv-timeline-slider" type="range" min="-1" max="0" value="-1" aria-label="Execution Timeline">
+              <span id="ttv-step-counter" class="ttv-step-counter">Step 0 / 0</span>
+            </div>
+
+            <div class="ttv-speed-group">
+              <label for="ttv-speed-select">Speed:</label>
+              <select id="ttv-speed-select" class="ttv-select">
+                <option value="0.25">0.25x</option>
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2x</option>
+                <option value="3">3x</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Canvas Wrapper -->
+          <div class="ttv-canvas-card" id="ttv-main-canvas-card">
+            <div class="ttv-canvas-toolbar">
+              <div class="ttv-btn-group">
+                <button class="ttv-btn ttv-btn-xs" id="ttv-zoom-in" title="Zoom In">+</button>
+                <button class="ttv-btn ttv-btn-xs" id="ttv-zoom-out" title="Zoom Out">&minus;</button>
+                <button class="ttv-btn ttv-btn-xs" id="ttv-fit-view" title="Fit Tree to Screen">Fit</button>
+                <button class="ttv-btn ttv-btn-xs" id="ttv-reset-view" title="Reset View">Reset</button>
+                <button class="ttv-btn ttv-btn-xs" id="ttv-fullscreen-btn" title="Fullscreen Canvas (F)">&#x26F6;</button>
+              </div>
+              <div class="ttv-display-toggles">
+                <label><input type="checkbox" id="ttv-opt-nums" checked> Visit #</label>
+                <label><input type="checkbox" id="ttv-opt-path" checked> Path</label>
+                <label><input type="checkbox" id="ttv-opt-edges" checked> Edges</label>
+                <label><input type="checkbox" id="ttv-opt-done" checked> Completed</label>
+                <label><input type="checkbox" id="ttv-opt-pend" checked> Pending</label>
+              </div>
+            </div>
+
+            <div id="ttv-main-canvas" class="ttv-main-canvas"></div>
+
+            <!-- Accessible Color Legend -->
+            <div class="ttv-legend" aria-label="Color Legend">
+              <span><i class="ttv-swatch blue"></i> Unvisited</span>
+              <span><i class="ttv-swatch yellow"></i> Current</span>
+              <span><i class="ttv-swatch green"></i> Visited</span>
+              <span><i class="ttv-swatch purple"></i> Call Stack</span>
+              <span><i class="ttv-swatch orange"></i> Queue / Stack</span>
+              <span><i class="ttv-swatch cyan"></i> Active Edge</span>
+              <span><i class="ttv-swatch morris"></i> Morris Thread</span>
+            </div>
+          </div>
+
+          <!-- Step Narrative Banner -->
+          <div id="ttv-step-message" class="ttv-step-banner">
+            Ready. Click <strong>Play</strong> or <strong>Next</strong> to trace the selected traversal algorithm.
+          </div>
+
+          <!-- Animated Traversal Output Panel -->
+          <div class="ttv-output-panel">
+            <div class="ttv-output-head">
+              <div>
+                <strong>Traversal Output Sequence</strong>
+                <span id="ttv-out-progress-text" class="ttv-muted">0 / 0 (0%)</span>
+              </div>
+              <div class="ttv-btn-group">
+                <div class="ttv-progress-mini"><div id="ttv-out-progress-fill"></div></div>
+                <button class="ttv-btn ttv-btn-xs" id="ttv-copy-output">Copy Output</button>
+              </div>
+            </div>
+            <div id="ttv-output-slots" class="ttv-output-slots"></div>
+            <div id="ttv-grouped-output" class="ttv-grouped-output"></div>
+          </div>
+        </section>
+
+        <!-- Right Docked Inspector -->
+        <aside class="ttv-sidebar-right" aria-label="Algorithm Inspector">
+          <div class="ttv-inspector-tabs">
+            <button class="ttv-tab-btn is-active" data-tab="rec">Recursion</button>
+            <button class="ttv-tab-btn" data-tab="ds">Stack/Queue</button>
+            <button class="ttv-tab-btn" data-tab="code">C Code</button>
+            <button class="ttv-tab-btn" data-tab="mem">Pointers</button>
+            <button class="ttv-tab-btn" data-tab="stats">Analytics</button>
+          </div>
+
+          <div class="ttv-inspector-body">
+            <div id="tab-rec" class="ttv-tab-pane is-active"></div>
+            <div id="tab-ds" class="ttv-tab-pane"></div>
+            <div id="tab-code" class="ttv-tab-pane">
+              <div class="ttv-code-toolbar">
+                <button class="ttv-btn ttv-btn-xs" id="ttv-copy-code">Copy C</button>
+                <button class="ttv-btn ttv-btn-xs ttv-btn-primary" id="ttv-download-c">Download .c</button>
+              </div>
+              <div id="ttv-code-view" class="ttv-code-box"></div>
+              <div id="ttv-code-meta" class="ttv-code-meta"></div>
+            </div>
+            <div id="tab-mem" class="ttv-tab-pane"></div>
+            <div id="tab-stats" class="ttv-tab-pane"></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- View 2: Comparison Studio -->
+    <section id="view-comparison" class="ttv-view"></section>
+
+    <!-- View 3: Morris Studio -->
+    <section id="view-morris" class="ttv-view"></section>
+
+    <!-- View 4: Expression Lab -->
+    <section id="view-expression" class="ttv-view"></section>
+
+    <!-- View 5: Reconstruction Lab -->
+    <section id="view-reconstruction" class="ttv-view"></section>
+
+    <!-- View 6: Learn & Complexity -->
+    <section id="view-learn" class="ttv-view"></section>
+
+    <!-- View 7: Challenge Arena -->
+    <section id="view-challenge" class="ttv-view"></section>
+
+    <!-- View 8: Presentation Mode -->
+    <section id="view-presentation" class="ttv-view ttv-view-pres"></section>
+  </div>
+
+  <!-- JSON Import Modal -->
+  <div id="ttv-import-modal" class="ttv-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="ttv-import-title">
+    <div class="ttv-modal-card">
+      <div class="ttv-modal-head">
+        <h3 id="ttv-import-title">Import Binary Tree JSON</h3>
+        <button class="ttv-btn ttv-btn-xs" id="ttv-import-close">&times;</button>
+      </div>
+      <p class="ttv-small-text">Paste exported <code>ttv-binary-tree-v1</code> JSON or choose a <code>.json</code> file:</p>
+      <textarea id="ttv-import-textarea" class="ttv-textarea" rows="8" placeholder='{"format":"ttv-binary-tree-v1","rootId":"n1","nodes":{...}}'></textarea>
+      <div id="ttv-import-err" class="ttv-error-inline" style="display:none;"></div>
+      <div class="ttv-modal-foot">
+        <button class="ttv-btn" id="ttv-import-browse">Choose .json File</button>
+        <button class="ttv-btn ttv-btn-primary" id="ttv-import-confirm">Validate &amp; Import</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help / Shortcuts Modal -->
+  <div id="ttv-help-modal" class="ttv-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="ttv-help-title">
+    <div class="ttv-modal-card">
+      <div class="ttv-modal-head">
+        <h3 id="ttv-help-title">Keyboard Shortcuts &amp; Tips</h3>
+        <button class="ttv-btn ttv-btn-xs" id="ttv-help-close">&times;</button>
+      </div>
+      <ul class="ttv-shortcut-list">
+        <li><kbd>Space</kbd> Play / Pause traversal</li>
+        <li><kbd>&rarr;</kbd> Next execution step (or next slide in Presentation Mode)</li>
+        <li><kbd>&larr;</kbd> Previous execution step (or previous slide in Presentation Mode)</li>
+        <li><kbd>R</kbd> Reset traversal playback</li>
+        <li><kbd>F</kbd> Toggle Fullscreen canvas</li>
+        <li><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> Undo / Redo tree edit</li>
+        <li><strong>Mouse Wheel / Drag</strong> Zoom and pan on any tree canvas</li>
+        <li><strong>Click Node</strong> Select parent node for insertion, editing, or Challenge prediction</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Classic defer scripts for direct file:// and GitHub Pages compatibility -->
+  <script defer src="js/namespace.js"></script>
+  <script defer src="js/tree-engine.js"></script>
+  <script defer src="js/traversal-engine.js"></script>
+  <script defer src="js/c-code.js"></script>
+  <script defer src="js/tree-renderer.js"></script>
+  <script defer src="js/animation-controller.js"></script>
+  <script defer src="js/stack-queue.js"></script>
+  <script defer src="js/recursion-stack.js"></script>
+  <script defer src="js/comparison-studio.js"></script>
+  <script defer src="js/morris-studio.js"></script>
+  <script defer src="js/expression-tree.js"></script>
+  <script defer src="js/reconstruction.js"></script>
+  <script defer src="js/modes.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

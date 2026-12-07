@@ -1,1 +1,267 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sparse Matrix</title><link rel="stylesheet" href="../visualizer-assets/style.css"><main><header><a href="../index.html">← All modules</a><h1>Sparse Matrix</h1><p>Store nonzero entries as row, column, value triplets.</p></header><section><h2>Interactive playground</h2><label>Rows <input id="r" type="number" value="4"></label><label>Columns <input id="c" type="number" value="5"></label><button id="create">Create</button><div><label>Row <input id="i" type="number" value="0"></label><label>Column <input id="j" type="number" value="1"></label><label>Value <input id="v" type="number" value="7"></label><button id="set">Set entry</button><button id="trans">Transpose</button><button id="sample">Sample</button></div><p id="msg" role="status"></p><div id="view"></div></section><section><h2>How it works</h2><p>Scan rows and columns; record only nonzero entries. Conversion takes O(rows × columns); triplet storage takes O(k) for k nonzero entries. This demonstration uses a dense array internally. Transpose swaps row and column indices.</p></section></main><script>const $=id=>document.getElementById(id);const msg=s=>$("msg").textContent=s;let a=[];function init(r,c){a=Array.from({length:r},()=>Array(c).fill(0));$('r').value=r;$('c').value=c}function tab(a){return '<table>'+a.map(r=>'<tr>'+r.map(v=>'<td class="'+(v?'nz':'')+'">'+v+'</td>').join('')+'</tr>').join('')+'</table>'}function draw(){let t=[];a.forEach((r,i)=>r.forEach((v,j)=>{if(v)t.push([i,j,v])}));$('view').innerHTML='<h3>Dense matrix</h3>'+tab(a)+'<h3>Triplets (row, column, value)</h3>'+tab([[a.length,a[0].length,t.length],...t])+'<p>Header: rows, columns, nonzero count. Dense slots: '+a.length*a[0].length+'; triplet slots including header: '+3*(t.length+1)+'.</p>'}function n(id){return $(id).value.trim()===''?NaN:Number($(id).value)}$('create').onclick=()=>{let r=n('r'),c=n('c');if(!Number.isInteger(r)||!Number.isInteger(c)||r<1||c<1||r>10||c>10)return msg('Dimensions 1–10');init(r,c);draw();msg('Created zero matrix')};$('set').onclick=()=>{let i=n('i'),j=n('j'),v=n('v');if(!Number.isInteger(i)||!Number.isInteger(j)||!Number.isSafeInteger(v)||i<0||j<0||i>=a.length||j>=a[0].length)return msg('Invalid coordinates or value');a[i][j]=v;draw();msg(v?'Updated nonzero entry':'Removed triplet')};$('trans').onclick=()=>{a=a[0].map((_,j)=>a.map(r=>r[j]));$('r').value=a.length;$('c').value=a[0].length;draw();msg('Swapped row and column')};$('sample').onclick=()=>{init(4,5);a[0][1]=7;a[2][3]=9;a[3][0]=-2;draw();msg('Sample loaded')};$('sample').click();</script></html>
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Visualizations — Interactive Data Structures &amp; Algorithms</title>
+  <meta name="description" content="Interactive, projector-ready Data Structures and Algorithms visualizations featuring a complete Sparse Matrix module with Triplet, CSR, CSC, Linked List, Fast Transpose, Arithmetic, and Live C Code." />
+  <link rel="stylesheet" href="./css/theme.css" />
+  <link rel="stylesheet" href="./css/home.css" />
+</head>
+<body>
+  <header class="top-nav">
+    <div class="nav-inner">
+      <a href="./index.html" class="brand-link">
+        <span class="brand-badge">DSA</span>
+        <span>DSA Visualizations</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="./index.html" class="nav-link active">Home</a>
+        <a href="./sparse-matrix.html" class="nav-link">Sparse Matrix</a>
+        <a href="./sparse-matrix.html?op=fast-transpose" class="nav-link">Fast Transpose</a>
+        <a href="./sparse-matrix.html?op=csr" class="nav-link">CSR &amp; CSC</a>
+        <a href="./sparse-matrix.html?demo=1" class="nav-link">Demo Mode</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-sm" data-theme-toggle aria-label="Toggle Dark or Light Theme">
+          <span data-theme-icon aria-hidden="true">🌙</span>
+          <span data-theme-label>Dark</span>
+        </button>
+        <a href="./sparse-matrix.html" class="btn btn-primary btn-sm">Launch Studio →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="home-main">
+    <!-- Hero -->
+    <section class="glass-panel hero-section" aria-labelledby="heroHeading">
+      <div>
+        <div class="hero-eyebrow">
+          <span>Interactive DSA Lab</span>
+          <span>•</span>
+          <span>Step-by-Step C Code Sync</span>
+        </div>
+        <h1 id="heroHeading" class="hero-title">
+          Master <span class="gradient-text">Sparse Matrices</span> Through Live Visual Algorithms
+        </h1>
+        <p class="hero-subtitle">
+          Explore how sparse data structures compress memory and accelerate matrix operations. Watch Triplet, CSR, CSC, Linked Lists, Fast Transpose, and Sparse Arithmetic execute cell-by-cell in real time.
+        </p>
+
+        <div class="hero-actions">
+          <a href="./sparse-matrix.html" class="btn btn-primary">Launch Sparse Matrix Visualizer</a>
+          <a href="./sparse-matrix.html?demo=1" class="btn btn-accent">🎓 Presentation Demo Mode</a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-value">13</span>
+            <span class="hero-stat-label">Interactive Concepts &amp; Operations</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">100%</span>
+            <span class="hero-stat-label">True Algorithmic State Steps</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">ANSI C</span>
+            <span class="hero-stat-label">Live Line-Synced Implementations</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Animated Preview -->
+      <aside class="hero-preview" aria-label="Live Sparse Matrix Extraction Preview">
+        <div class="preview-header">
+          <span>Live Preview: Triplet Compression</span>
+          <span class="preview-status-dot">RUNNING</span>
+        </div>
+        <div class="preview-stage">
+          <div id="heroMatrixGrid" class="preview-matrix-grid" aria-hidden="true"></div>
+          <div class="preview-triplet-box">
+            <div class="preview-triplet-title">Triplet [R, C, V]</div>
+            <div id="heroTripletList"></div>
+          </div>
+        </div>
+        <p id="heroPreviewCaption" class="preview-caption"></p>
+      </aside>
+    </section>
+
+    <!-- Visualization Modules -->
+    <section aria-labelledby="modulesHeading">
+      <div class="section-header">
+        <div>
+          <h2 id="modulesHeading">Visualization Modules</h2>
+          <p>Launch an interactive module with step-by-step playback, memory analysis, and C code tracing.</p>
+        </div>
+      </div>
+
+      <div class="modules-grid">
+        <!-- Featured Sparse Matrix Card -->
+        <article class="glass-panel module-card module-card-featured">
+          <div class="module-card-top">
+            <div class="module-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5" opacity="0.35"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5" opacity="0.35"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>
+            </div>
+            <span class="pill">Featured Module</span>
+          </div>
+
+          <div>
+            <h3>Sparse Matrix Visualizer</h3>
+            <p>
+              Complete interactive studio covering Dense vs Sparse, 3-Tuple Triplet, CSR, CSC, Linked List, Simple &amp; Fast Transpose, Arithmetic (+, −, ×), Memory Dashboard, and Live C Code.
+            </p>
+          </div>
+
+          <div class="module-mini-preview" aria-hidden="true">
+            <div class="mini-matrix-4x4">
+              <span class="mini-cell z">0</span><span class="mini-cell nz">9</span><span class="mini-cell z">0</span><span class="mini-cell z">0</span>
+              <span class="mini-cell hi">5</span><span class="mini-cell z">0</span><span class="mini-cell z">0</span><span class="mini-cell z">0</span>
+              <span class="mini-cell z">0</span><span class="mini-cell z">0</span><span class="mini-cell nz">4</span><span class="mini-cell z">0</span>
+              <span class="mini-cell z">0</span><span class="mini-cell z">0</span><span class="mini-cell z">0</span><span class="mini-cell nz">7</span>
+            </div>
+            <span class="mini-arrow">→</span>
+            <div class="mini-triplet">
+              <div>[4, 4, 4]</div>
+              <div>(0, 1, 9)</div>
+              <div>(1, 0, 5)</div>
+              <div>(2, 2, 4)</div>
+            </div>
+          </div>
+
+          <div class="module-tags">
+            <span class="module-tag">Triplet</span>
+            <span class="module-tag">CSR / CSC</span>
+            <span class="module-tag">Fast Transpose</span>
+            <span class="module-tag">A + B / A × B</span>
+            <span class="module-tag">C Code Sync</span>
+          </div>
+
+          <div class="module-card-actions">
+            <a href="./sparse-matrix.html" class="btn btn-primary">Launch Visualization</a>
+            <a href="./sparse-matrix.html?demo=1" class="btn">Demo Mode</a>
+          </div>
+        </article>
+
+        <!-- Direct Quick-Launch: Transpose Comparison -->
+        <article class="glass-panel module-card">
+          <div class="module-card-top">
+            <div class="module-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 3h5v5"></path>
+                <path d="M4 20L21 3"></path>
+                <path d="M21 16v5h-5"></path>
+                <path d="M15 15l6 6"></path>
+                <path d="M4 4l5 5"></path>
+              </svg>
+            </div>
+            <span class="pill">O(cols + nnz)</span>
+          </div>
+          <div>
+            <h3>Simple vs Fast Transpose</h3>
+            <p>
+              Compare O(cols × nnz) scanning against O(cols + nnz) prefix-sum Fast Transpose with live frequency and starting position arrays.
+            </p>
+          </div>
+          <div class="module-tags">
+            <span class="module-tag">rowTerms[]</span>
+            <span class="module-tag">startingPos[]</span>
+            <span class="module-tag">Side-by-Side</span>
+          </div>
+          <div class="module-card-actions">
+            <a href="./sparse-matrix.html?op=fast-transpose" class="btn btn-primary">Explore Transpose</a>
+          </div>
+        </article>
+
+        <!-- Direct Quick-Launch: Compressed Formats -->
+        <article class="glass-panel module-card">
+          <div class="module-card-top">
+            <div class="module-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <circle cx="4" cy="6" r="1"></circle>
+                <circle cx="4" cy="12" r="1"></circle>
+                <circle cx="4" cy="18" r="1"></circle>
+              </svg>
+            </div>
+            <span class="pill">Storage Formats</span>
+          </div>
+          <div>
+            <h3>CSR, CSC &amp; Linked List</h3>
+            <p>
+              Inspect how modern scientific and ML libraries compress sparse matrices into row/column pointer arrays or dynamic linked nodes, plus real-time byte savings.
+            </p>
+          </div>
+          <div class="module-tags">
+            <span class="module-tag">rowPtr[]</span>
+            <span class="module-tag">colPtr[]</span>
+            <span class="module-tag">Node* next</span>
+          </div>
+          <div class="module-card-actions">
+            <a href="./sparse-matrix.html?op=csr" class="btn btn-primary">Inspect Formats</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Jump to Specific Sparse Matrix Concept -->
+    <section aria-labelledby="conceptsHeading">
+      <div class="section-header">
+        <div>
+          <h2 id="conceptsHeading">Direct Concept Links</h2>
+          <p>Jump straight into any Sparse Matrix operation or representation.</p>
+        </div>
+      </div>
+
+      <div class="concepts-grid">
+        <a href="./sparse-matrix.html?op=intro" class="concept-link-card">
+          <strong>Introduction &amp; Dense vs Sparse</strong>
+          <span>Zero-threshold trade-off &amp; sparsity inspection</span>
+        </a>
+        <a href="./sparse-matrix.html?op=triplet" class="concept-link-card">
+          <strong>Triplet (3-Tuple) &amp; Conversions</strong>
+          <span>Dense ↔ Sparse animated extraction</span>
+        </a>
+        <a href="./sparse-matrix.html?op=csr" class="concept-link-card">
+          <strong>Compressed Sparse Row (CSR)</strong>
+          <span>values[], colIndex[], rowPtr[] builder</span>
+        </a>
+        <a href="./sparse-matrix.html?op=csc" class="concept-link-card">
+          <strong>Compressed Sparse Column (CSC)</strong>
+          <span>values[], rowIndex[], colPtr[] builder</span>
+        </a>
+        <a href="./sparse-matrix.html?op=linked-list" class="concept-link-card">
+          <strong>Linked List Representation</strong>
+          <span>Dynamic row-linked node pointers</span>
+        </a>
+        <a href="./sparse-matrix.html?op=add" class="concept-link-card">
+          <strong>Sparse Addition &amp; Subtraction</strong>
+          <span>2-pointer triplet merge with cancellation</span>
+        </a>
+        <a href="./sparse-matrix.html?op=multiply" class="concept-link-card">
+          <strong>Sparse Matrix Multiplication</strong>
+          <span>Index matching A.col == B.row &amp; accumulation</span>
+        </a>
+        <a href="./sparse-matrix.html?op=sparse-to-dense" class="concept-link-card">
+          <strong>Sparse → Dense Reconstruction</strong>
+          <span>Zero-fill grid &amp; scatter non-zero entries</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    DSA Visualizations • Pure Frontend HTML/CSS/JS • GitHub Pages Ready
+  </footer>
+
+  <script type="module" src="./js/home.js"></script>
+</body>
+</html>

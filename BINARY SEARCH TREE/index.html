@@ -1,1 +1,724 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Binary Search Tree</title><link rel="stylesheet" href="../visualizer-assets/style.css"><main><header><a href="../index.html">← All modules</a><h1>Binary Search Tree</h1><p>Smaller keys go left and larger keys go right.</p></header><section><h2>Interactive playground</h2><label>Value <input id="v" type="number" value="25"></label><div id="ops"></div><p id="msg" role="status"></p><div id="view"></div></section><section><h2>How it works</h2><p>Search, insert and delete take O(h), where h is height. For two-child deletion, replace with inorder successor.</p><p>Preorder: root-left-right. Inorder: left-root-right. Postorder: left-right-root. Level order: breadth first. Each traversal takes O(n).</p></section></main><script>const $=id=>document.getElementById(id);const msg=s=>$("msg").textContent=s;const mode="bst";let root=null,timer,mark=new Set(),log=[];const N=v=>({v,l:null,r:null,h:1}),H=n=>n?n.h:0,F=n=>{n.h=1+Math.max(H(n.l),H(n.r));return n},B=n=>H(n.l)-H(n.r);function R(y){let x=y.l;y.l=x.r;x.r=y;F(y);log.push('Right rotation at '+y.v);return F(x)}function L(x){let y=x.r;x.r=y.l;y.l=x;F(x);log.push('Left rotation at '+x.v);return F(y)}function bal(n){F(n);if(mode==='avl'){if(B(n)>1){if(B(n.l)<0)n.l=L(n.l);return R(n)}if(B(n)<-1){if(B(n.r)>0)n.r=R(n.r);return L(n)}}return n}function ins(n,v){if(!n)return N(v);if(v<n.v)n.l=ins(n.l,v);if(v>n.v)n.r=ins(n.r,v);return bal(n)}function del(n,v){if(!n)return null;if(v<n.v)n.l=del(n.l,v);else if(v>n.v)n.r=del(n.r,v);else{if(!n.l)return n.r;if(!n.r)return n.l;let s=n.r;while(s.l)s=s.l;n.v=s.v;n.r=del(n.r,s.v)}return bal(n)}function level(){let q=root?[root]:[];for(let i=0;i<q.length;i++){if(q[i].l)q.push(q[i].l);if(q[i].r)q.push(q[i].r)}return q}function add(v){if(mode!=='binary'){root=ins(root,v);return}if(!root){root=N(v);return}for(let n of level()){if(!n.l){n.l=N(v);return}if(!n.r){n.r=N(v);return}}}function remove(v){if(mode!=='binary'){root=del(root,v);return}let q=level(),n=q.find(n=>n.v===v),last=q.at(-1);if(!n)return;if(q.length===1){root=null;return}n.v=last.v;for(let x of q){if(x.l===last)x.l=null;if(x.r===last)x.r=null}}function draw(){if(!root){$('view').textContent='Empty tree';return}let ps=[],es=[],i=0;function pos(n,d){if(!n)return null;let l=pos(n.l,d+1),p={n,x:45+i++*85,y:40+d*90};ps.push(p);let r=pos(n.r,d+1);if(l)es.push([p,l]);if(r)es.push([p,r]);return p}pos(root,0);$('view').innerHTML=`<svg width="${Math.max(350,i*85)}" height="${Math.max(...ps.map(p=>p.y))+60}" role="img" aria-label="Tree diagram">`+es.map(([a,b])=>`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#8194ad" stroke-width="2"/>`).join('')+ps.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="24" fill="${mark.has(p.n.v)?'#ffe495':'#dceaff'}" stroke="#1759b4"/><text x="${p.x}" y="${p.y+5}" text-anchor="middle">${p.n.v}</text>`+(mode==='avl'?`<text x="${p.x}" y="${p.y+40}" text-anchor="middle" font-size="12">BF ${B(p.n)}</text>`:'')).join('')+'</svg>'}function act(op){clearInterval(timer);mark.clear();log=[];let v=Number($('v').value),q=level(),found=q.some(n=>n.v===v);if(op==='Reset'||op==='Clear'){root=null;if(op==='Reset')[40,20,60,10,30,50,70].forEach(add);msg(op);draw();return}if(['Preorder','Inorder','Postorder','Level order'].includes(op)){let a=[];function walk(n){if(!n)return;if(op==='Preorder')a.push(n.v);walk(n.l);if(op==='Inorder')a.push(n.v);walk(n.r);if(op==='Postorder')a.push(n.v)}if(op==='Level order')a=q.map(n=>n.v);else walk(root);let i=0;timer=setInterval(()=>{if(i===a.length){clearInterval(timer);msg('Traversal: '+a.join(' → '));return}mark.clear();mark.add(a[i++]);draw();msg('Visited '+a.slice(0,i).join(' → '))},600);return}if(!$('v').value||!Number.isSafeInteger(v)||Math.abs(v)>9999)return msg('Enter integer from -9999 to 9999');if(op==='Insert'){if(found||q.length>=31)return msg('Duplicate or tree full');add(v);mark.add(v);msg('Inserted '+v)}if(op==='Delete'){if(!found)return msg('Not found');remove(v);msg('Deleted '+v)}if(op==='Search'){let path=[];if(mode==='binary'){for(let n of q){path.push(n.v);if(n.v===v)break}}else{let n=root;while(n){path.push(n.v);if(n.v===v)break;n=v<n.v?n.l:n.r}}path.forEach(x=>mark.add(x));msg((found?'Found':'Not found')+'; visited '+path.join(' → '))}if(log.length)msg($('msg').textContent+' | '+log.join('; '));draw()}for(let op of ['Insert','Delete','Search','Preorder','Inorder','Postorder','Level order','Reset','Clear']){let b=document.createElement('button');b.textContent=op;b.onclick=()=>act(op);$('ops').append(b)}act('Reset');</script></html>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binary Search Tree Traversal Visualizer — Interactive CS Platform</title>
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Classic defer scripts for direct file:// and GitHub Pages compatibility -->
+    <script defer src="js/bst-engine.js"></script>
+    <script defer src="js/c-code.js"></script>
+    <script defer src="js/traversal-engine.js"></script>
+    <script defer src="js/tree-renderer.js"></script>
+    <script defer src="js/animation-controller.js"></script>
+    <script defer src="js/recursion-stack.js"></script>
+    <script defer src="js/stack-queue.js"></script>
+    <script defer src="js/comparison-studio.js"></script>
+    <script defer src="js/morris-studio.js"></script>
+    <script defer src="js/reconstruction.js"></script>
+    <script defer src="js/modes.js"></script>
+    <script defer src="js/app.js"></script>
+</head>
+<body class="bst-app-body">
+    <header class="bst-topbar">
+        <div class="bst-brand">
+            <div class="bst-brand-badge" aria-hidden="true">BST</div>
+            <div>
+                <h1 class="bst-brand-title">BST Traversal Visualizer</h1>
+                <p class="bst-brand-sub">Interactive Binary Search Tree Algorithms &amp; Memory Studio</p>
+            </div>
+        </div>
+
+        <nav class="bst-nav-tabs" role="tablist" aria-label="Main Modules">
+            <button type="button" class="bst-nav-tab is-active" data-tab-target="explorer" role="tab" aria-selected="true">Explorer</button>
+            <button type="button" class="bst-nav-tab" data-tab-target="comparison" role="tab" aria-selected="false">4-Way Studio</button>
+            <button type="button" class="bst-nav-tab" data-tab-target="morris" role="tab" aria-selected="false">Morris O(1)</button>
+            <button type="button" class="bst-nav-tab" data-tab-target="reconstruction" role="tab" aria-selected="false">Reconstruction</button>
+            <button type="button" class="bst-nav-tab" data-tab-target="complexity" role="tab" aria-selected="false">Complexity &amp; Learn</button>
+            <button type="button" class="bst-nav-tab" data-tab-target="challenge" role="tab" aria-selected="false">Challenge Arena</button>
+        </nav>
+
+        <div class="bst-header-actions">
+            <button type="button" id="mode-3d-toggle" class="bst-btn bst-btn-sm bst-btn-outline" aria-pressed="true" title="Toggle 3D Spheres vs 2D Flat">3D Spheres: ON</button>
+            <button type="button" id="theme-toggle-btn" class="bst-btn bst-btn-sm bst-btn-outline" title="Switch Light / Dark Theme">Dark Theme</button>
+            <button type="button" id="open-presentation-btn" class="bst-btn bst-btn-sm bst-btn-accent" title="Launch Full-Screen College Presentation Mode">Presentation Mode</button>
+        </div>
+    </header>
+
+    <div id="status-toast" class="bst-toast" role="status" aria-live="polite"></div>
+
+    <main class="bst-main-shell">
+        <!-- ================================================================
+             TAB 1: EXPLORER
+             ================================================================ -->
+        <section id="tab-explorer" class="bst-tab-panel is-active">
+            <div class="bst-explorer-layout">
+                <!-- LEFT SIDEBAR: BST BUILDER & CONTROLS -->
+                <aside class="bst-sidebar bst-glass-card" aria-label="BST Builder and Controls">
+                    <div class="bst-section-head">
+                        <h2>BST Builder</h2>
+                        <div class="bst-btn-row">
+                            <button type="button" id="undo-btn" class="bst-btn bst-btn-xs bst-btn-outline" title="Undo (Ctrl+Z)">Undo</button>
+                            <button type="button" id="redo-btn" class="bst-btn bst-btn-xs bst-btn-outline" title="Redo (Ctrl+Y)">Redo</button>
+                        </div>
+                    </div>
+
+                    <div id="mutation-lock-banner" class="bst-lock-banner" style="display:none;">
+                        <span>Editing paused during active traversal.</span>
+                        <button type="button" class="bst-btn bst-btn-xs bst-btn-primary" onclick="document.getElementById('anim-reset-btn').click()">Reset</button>
+                    </div>
+
+                    <form id="insert-form" class="bst-control-group">
+                        <label for="insert-input" class="bst-label">Insert Value(s) <small>(comma-separated OK)</small></label>
+                        <div class="bst-input-row">
+                            <input id="insert-input" type="text" class="bst-input" placeholder="e.g. 25 or 10, -5, 0, 65" autocomplete="off">
+                            <button id="insert-btn" type="submit" class="bst-btn bst-btn-primary">Insert</button>
+                        </div>
+                    </form>
+
+                    <div class="bst-control-group">
+                        <label for="delete-input" class="bst-label">Delete Node <small>(or click node on canvas)</small></label>
+                        <div class="bst-input-row">
+                            <input id="delete-input" type="number" class="bst-input" placeholder="Key to delete">
+                            <button id="delete-btn" type="button" class="bst-btn bst-btn-danger">Delete</button>
+                        </div>
+                    </div>
+
+                    <div class="bst-control-group">
+                        <label for="example-select" class="bst-label">Predefined Examples</label>
+                        <div class="bst-input-row">
+                            <select id="example-select" class="bst-select"></select>
+                            <button id="load-example-btn" type="button" class="bst-btn bst-btn-outline">Load</button>
+                        </div>
+                    </div>
+
+                    <div class="bst-control-group">
+                        <label class="bst-label">Generate Custom BST</label>
+                        <div class="bst-gen-grid">
+                            <select id="gen-shape" class="bst-select" aria-label="Tree Shape">
+                                <option value="random">Random BST</option>
+                                <option value="balanced">Balanced BST</option>
+                                <option value="left-skewed">Left-Skewed BST</option>
+                                <option value="right-skewed">Right-Skewed BST</option>
+                            </select>
+                            <input id="gen-count" type="number" class="bst-input" value="9" min="1" max="50" title="Node Count" aria-label="Node Count">
+                            <input id="gen-min" type="number" class="bst-input" value="1" title="Minimum Value" aria-label="Min Value">
+                            <input id="gen-max" type="number" class="bst-input" value="99" title="Maximum Value" aria-label="Max Value">
+                        </div>
+                        <button id="generate-btn" type="button" class="bst-btn bst-btn-outline bst-full-width">Generate Tree</button>
+                    </div>
+
+                    <div class="bst-btn-grid-2">
+                        <button id="reset-default-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">Default BST</button>
+                        <button id="clear-tree-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">Clear Tree</button>
+                        <button id="import-json-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">Import JSON</button>
+                        <button id="export-json-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">Export JSON</button>
+                    </div>
+                    <input id="import-json-file" type="file" accept=".json,application/json" style="display:none;">
+
+                    <div class="bst-btn-grid-2" style="margin-top:6px;">
+                        <button id="export-svg-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">Export SVG</button>
+                        <button id="export-png-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">Export PNG</button>
+                    </div>
+
+                    <hr class="bst-divider">
+
+                    <div class="bst-section-head">
+                        <h3>Panel Visibility</h3>
+                    </div>
+                    <div class="bst-toggle-pills">
+                        <button type="button" class="bst-pill-toggle is-active" data-toggle-panel="panel-recursion">Recursion Stack</button>
+                        <button type="button" class="bst-pill-toggle is-active" data-toggle-panel="panel-ds">Stack / Queue</button>
+                        <button type="button" class="bst-pill-toggle is-active" data-toggle-panel="panel-code">C Code</button>
+                        <button type="button" class="bst-pill-toggle is-active" data-toggle-panel="panel-memory">Memory &amp; Ptr</button>
+                    </div>
+
+                    <div class="bst-section-head" style="margin-top:12px;">
+                        <h3>Operation History</h3>
+                    </div>
+                    <div id="history-list" class="bst-history-list"></div>
+                </aside>
+
+                <!-- CENTER STAGE: ALGORITHM BAR + CANVAS + OUTPUT + ANALYTICS -->
+                <section class="bst-center-col">
+                    <!-- Traversal Selection & Playback Ribbon -->
+                    <div class="bst-glass-card bst-playback-bar">
+                        <div class="bst-algo-row">
+                            <div class="bst-algo-picker">
+                                <label for="algo-select" class="bst-label-inline">Traversal:</label>
+                                <select id="algo-select" class="bst-select bst-select-lg"></select>
+                            </div>
+
+                            <div id="range-controls-box" class="bst-range-box" style="display:none;">
+                                <label>Range:</label>
+                                <input id="range-min-input" type="number" class="bst-input bst-input-xs" value="30" aria-label="Range Minimum">
+                                <span>to</span>
+                                <input id="range-max-input" type="number" class="bst-input bst-input-xs" value="65" aria-label="Range Maximum">
+                                <button id="apply-range-btn" type="button" class="bst-btn bst-btn-xs bst-btn-primary">Apply</button>
+                            </div>
+
+                            <label id="level-group-opt" class="bst-check-inline" style="display:none;">
+                                <input id="group-levels-toggle" type="checkbox"> Group by Levels
+                            </label>
+
+                            <button id="destruction-demo-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline" title="Demonstrates Postorder free() safely on a separate tree copy">Safe Destruction Demo</button>
+                        </div>
+
+                        <div class="bst-transport-row">
+                            <div class="bst-transport-btns">
+                                <button id="anim-restart-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline" title="Restart (R)">Restart</button>
+                                <button id="anim-prev-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline" title="Previous Step (Left Arrow)">&larr; Prev</button>
+                                <button id="anim-play-btn" type="button" class="bst-btn bst-btn-sm bst-btn-primary" title="Play / Pause (Space)">Play</button>
+                                <button id="anim-next-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline" title="Next Step (Right Arrow)">Next &rarr;</button>
+                                <button id="anim-finish-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">Finish</button>
+                                <button id="anim-reset-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">Reset</button>
+                            </div>
+
+                            <div class="bst-scrubber-wrap">
+                                <input id="anim-scrubber" type="range" min="0" max="0" value="0" aria-label="Animation Timeline Scrubber">
+                                <div class="bst-progress-track"><div id="anim-progress-fill" class="bst-progress-fill"></div></div>
+                            </div>
+
+                            <div class="bst-speed-wrap">
+                                <span id="anim-step-counter" class="bst-step-counter">Step 1 / 1</span>
+                                <select id="anim-speed-select" class="bst-select bst-select-xs" aria-label="Animation Speed">
+                                    <option value="0.25">0.25x</option>
+                                    <option value="0.5">0.5x</option>
+                                    <option value="1" selected>1x</option>
+                                    <option value="1.5">1.5x</option>
+                                    <option value="2">2x</option>
+                                    <option value="3">3x</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tree Visualization Canvas Stage -->
+                    <div id="explorer-stage" class="bst-glass-card bst-canvas-stage">
+                        <div class="bst-canvas-toolbar">
+                            <span id="selected-node-badge" class="bst-badge-neutral">Click any node to inspect or delete</span>
+                            <div class="bst-canvas-tools">
+                                <button id="zoom-in-btn" type="button" class="bst-btn bst-btn-xs bst-btn-outline" title="Zoom In">+</button>
+                                <button id="zoom-out-btn" type="button" class="bst-btn bst-btn-xs bst-btn-outline" title="Zoom Out">&minus;</button>
+                                <button id="fit-view-btn" type="button" class="bst-btn bst-btn-xs bst-btn-outline">Fit</button>
+                                <button id="reset-view-btn" type="button" class="bst-btn bst-btn-xs bst-btn-outline">Reset View</button>
+                                <button id="fullscreen-canvas-btn" type="button" class="bst-btn bst-btn-xs bst-btn-outline">Full Screen</button>
+                            </div>
+                        </div>
+
+                        <svg id="main-tree-svg" class="bst-main-svg" role="img" aria-label="Interactive Binary Search Tree Visualization"></svg>
+
+                        <!-- Visual Color Legend -->
+                        <div class="bst-legend-bar">
+                            <span><i class="dot dot-blue"></i> Unvisited</span>
+                            <span><i class="dot dot-yellow"></i> Examined</span>
+                            <span><i class="dot dot-green"></i> Visited</span>
+                            <span><i class="dot dot-purple"></i> Active Frame</span>
+                            <span><i class="dot dot-orange"></i> In Stack/Queue</span>
+                            <span><i class="dot dot-cyan"></i> Active Path</span>
+                            <span><i class="dot dot-grey"></i> Pruned/Skipped</span>
+                            <span><i class="dot dot-red"></i> Error / Freed</span>
+                            <span><i class="line-thread"></i> Morris Thread</span>
+                        </div>
+
+                        <div class="bst-explain-banner">
+                            <div id="step-explanation-text" class="bst-explain-main">Ready. Press Play or Next Step to trace the traversal.</div>
+                            <div id="algo-insight-banner" class="bst-explain-insight"></div>
+                        </div>
+                    </div>
+
+                    <!-- Animated Traversal Output Panel -->
+                    <div class="bst-glass-card bst-output-panel">
+                        <div class="bst-section-head">
+                            <div>
+                                <h3>Traversal Output Sequence</h3>
+                                <span id="output-meta-label" class="bst-muted-text">Length: 0</span>
+                            </div>
+                            <div class="bst-output-actions">
+                                <label class="bst-check-inline"><input id="toggle-badges-chk" type="checkbox" checked> Order #</label>
+                                <label class="bst-check-inline"><input id="toggle-paths-chk" type="checkbox" checked> Paths</label>
+                                <label class="bst-check-inline"><input id="toggle-completed-chk" type="checkbox" checked> Completed Glow</label>
+                                <label class="bst-check-inline"><input id="toggle-addr-chk" type="checkbox"> Sim Addrs</label>
+                                <button id="copy-output-btn" type="button" class="bst-btn bst-btn-xs bst-btn-outline">Copy</button>
+                                <button id="clear-output-btn" type="button" class="bst-btn bst-btn-xs bst-btn-outline">Clear</button>
+                                <button id="export-output-btn" type="button" class="bst-btn bst-btn-xs bst-btn-outline">Export</button>
+                            </div>
+                        </div>
+                        <div id="output-sequence-box" class="bst-output-chips"></div>
+                    </div>
+
+                    <!-- Real-Time Analytics Dashboard -->
+                    <div class="bst-glass-card bst-analytics-panel">
+                        <div class="bst-section-head">
+                            <h3>Real-Time BST &amp; Execution Analytics</h3>
+                            <span id="stat-bst-valid" class="bst-badge-ok">Valid BST</span>
+                        </div>
+                        <div class="bst-stats-grid">
+                            <div class="bst-stat-tile"><span>Nodes / Edges</span><strong><span id="stat-total-nodes">7</span> / <span id="stat-total-edges">6</span></strong></div>
+                            <div class="bst-stat-tile"><span>Height (Edges) / Levels</span><strong><span id="stat-height">2</span> / <span id="stat-levels">3</span></strong></div>
+                            <div class="bst-stat-tile"><span>Leaves / Internal</span><strong><span id="stat-leaves">4</span> / <span id="stat-internal">3</span></strong></div>
+                            <div class="bst-stat-tile"><span>Current Traversal</span><strong id="stat-curr-algo">Inorder</strong></div>
+                            <div class="bst-stat-tile"><span>Current Node</span><strong id="stat-curr-node">—</strong></div>
+                            <div class="bst-stat-tile"><span>Visited Progress</span><strong id="stat-visited">0 / 7</strong></div>
+                            <div class="bst-stat-tile"><span>Remaining Nodes</span><strong id="stat-remaining">7</strong></div>
+                            <div class="bst-stat-tile"><span id="stat-op1-label">Function Calls</span><strong id="stat-op1-val">0</strong></div>
+                            <div class="bst-stat-tile"><span id="stat-op2-label">Max Depth</span><strong id="stat-op2-val">0</strong></div>
+                            <div class="bst-stat-tile"><span id="stat-op3-label">Min / Max Key</span><strong id="stat-op3-val">20 / 80</strong></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- RIGHT INSPECTOR: RECURSION STACK, STACK/QUEUE, C CODE, MEMORY -->
+                <aside class="bst-inspector-col" aria-label="Execution Inspectors">
+                    <div id="panel-recursion" class="bst-glass-card bst-inspector-card">
+                        <div class="bst-section-head">
+                            <h3>Live Recursion Call Stack</h3>
+                        </div>
+                        <div id="recursion-stack-body" class="bst-inspector-body"></div>
+                    </div>
+
+                    <div id="panel-ds" class="bst-glass-card bst-inspector-card">
+                        <div class="bst-section-head">
+                            <h3>Stack &amp; Queue Laboratory</h3>
+                        </div>
+                        <div id="stack-queue-body" class="bst-inspector-body"></div>
+                    </div>
+
+                    <div id="panel-code" class="bst-glass-card bst-inspector-card">
+                        <div class="bst-section-head">
+                            <div>
+                                <h3 id="c-code-title">C Implementation</h3>
+                                <small id="c-code-complexity" class="bst-muted-text"></small>
+                            </div>
+                            <div class="bst-btn-row">
+                                <button id="code-view-c" type="button" class="bst-btn bst-btn-xs bst-btn-outline is-active">C</button>
+                                <button id="code-view-pseudo" type="button" class="bst-btn bst-btn-xs bst-btn-outline">Pseudo</button>
+                                <button id="copy-code-btn" type="button" class="bst-btn bst-btn-xs bst-btn-outline">Copy</button>
+                                <button id="download-code-btn" type="button" class="bst-btn bst-btn-xs bst-btn-primary" title="Download Complete Menu-Driven C Program">Full .c</button>
+                            </div>
+                        </div>
+                        <div id="c-variables-body" class="bst-vars-strip"></div>
+                        <div id="c-code-body" class="bst-code-box"></div>
+                    </div>
+
+                    <div id="panel-memory" class="bst-glass-card bst-inspector-card">
+                        <div class="bst-section-head">
+                            <h3>Memory &amp; Pointer Inspector</h3>
+                        </div>
+                        <div id="memory-panel-body" class="bst-inspector-body"></div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             TAB 2: 4-WAY COMPARISON STUDIO + SHAPE & REC/ITER LABS
+             ================================================================ -->
+        <section id="tab-comparison" class="bst-tab-panel">
+            <div id="fourway-stage" class="bst-glass-card bst-studio-card">
+                <div class="bst-section-head bst-studio-header">
+                    <div>
+                        <h2>Four-Way Simultaneous Traversal Comparison Studio</h2>
+                        <p class="bst-muted-text">Signature View: Watch Inorder, Preorder, Postorder, and Level Order execute genuinely side-by-side on identical copies of your BST.</p>
+                    </div>
+                    <div class="bst-transport-btns">
+                        <button id="fourway-restart-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">Restart All</button>
+                        <button id="fourway-prev-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">&larr; Prev</button>
+                        <button id="fourway-play-btn" type="button" class="bst-btn bst-btn-sm bst-btn-primary">Play All</button>
+                        <button id="fourway-next-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">Next &rarr;</button>
+                        <span id="fourway-step-counter" class="bst-step-counter">Step 1 / 1</span>
+                        <select id="fourway-speed-select" class="bst-select bst-select-xs" aria-label="4-Way Speed">
+                            <option value="0.25">0.25x</option>
+                            <option value="0.5">0.5x</option>
+                            <option value="1" selected>1x</option>
+                            <option value="1.5">1.5x</option>
+                            <option value="2">2x</option>
+                            <option value="3">3x</option>
+                        </select>
+                        <button id="fourway-fullscreen-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">Full Screen</button>
+                    </div>
+                </div>
+
+                <div class="bst-fourway-grid">
+                    <article class="bst-fourway-card" data-fourway-card="inorder">
+                        <div class="bst-fw-head">
+                            <h4>1. Inorder (L &rarr; Root &rarr; R)</h4>
+                            <div class="bst-btn-row">
+                                <span data-fw-status class="bst-fw-status">Ready</span>
+                                <button type="button" class="bst-btn bst-btn-xs bst-btn-outline" data-fourway-expand="inorder">Expand</button>
+                            </div>
+                        </div>
+                        <svg data-fourway-svg="inorder" class="bst-fw-svg"></svg>
+                        <div class="bst-fw-meta">
+                            <span data-fw-current>—</span>
+                            <span data-fw-depth>Rec Depth: 0</span>
+                        </div>
+                        <div data-fw-aux class="bst-fw-aux">Call Stack: []</div>
+                        <div data-fw-output class="bst-fw-output"></div>
+                    </article>
+
+                    <article class="bst-fourway-card" data-fourway-card="preorder">
+                        <div class="bst-fw-head">
+                            <h4>2. Preorder (Root &rarr; L &rarr; R)</h4>
+                            <div class="bst-btn-row">
+                                <span data-fw-status class="bst-fw-status">Ready</span>
+                                <button type="button" class="bst-btn bst-btn-xs bst-btn-outline" data-fourway-expand="preorder">Expand</button>
+                            </div>
+                        </div>
+                        <svg data-fourway-svg="preorder" class="bst-fw-svg"></svg>
+                        <div class="bst-fw-meta">
+                            <span data-fw-current>—</span>
+                            <span data-fw-depth>Rec Depth: 0</span>
+                        </div>
+                        <div data-fw-aux class="bst-fw-aux">Call Stack: []</div>
+                        <div data-fw-output class="bst-fw-output"></div>
+                    </article>
+
+                    <article class="bst-fourway-card" data-fourway-card="postorder">
+                        <div class="bst-fw-head">
+                            <h4>3. Postorder (L &rarr; R &rarr; Root)</h4>
+                            <div class="bst-btn-row">
+                                <span data-fw-status class="bst-fw-status">Ready</span>
+                                <button type="button" class="bst-btn bst-btn-xs bst-btn-outline" data-fourway-expand="postorder">Expand</button>
+                            </div>
+                        </div>
+                        <svg data-fourway-svg="postorder" class="bst-fw-svg"></svg>
+                        <div class="bst-fw-meta">
+                            <span data-fw-current>—</span>
+                            <span data-fw-depth>Rec Depth: 0</span>
+                        </div>
+                        <div data-fw-aux class="bst-fw-aux">Call Stack: []</div>
+                        <div data-fw-output class="bst-fw-output"></div>
+                    </article>
+
+                    <article class="bst-fourway-card" data-fourway-card="level">
+                        <div class="bst-fw-head">
+                            <h4>4. Level Order (FIFO Queue)</h4>
+                            <div class="bst-btn-row">
+                                <span data-fw-status class="bst-fw-status">Ready</span>
+                                <button type="button" class="bst-btn bst-btn-xs bst-btn-outline" data-fourway-expand="level">Expand</button>
+                            </div>
+                        </div>
+                        <svg data-fourway-svg="level" class="bst-fw-svg"></svg>
+                        <div class="bst-fw-meta">
+                            <span data-fw-current>—</span>
+                            <span data-fw-depth>Queue Size: 0</span>
+                        </div>
+                        <div data-fw-aux class="bst-fw-aux">Q: []</div>
+                        <div data-fw-output class="bst-fw-output"></div>
+                    </article>
+                </div>
+
+                <h3 style="margin-top:18px;">Four-Way Output Comparison Summary</h3>
+                <div class="bst-table-scroll">
+                    <table class="bst-table">
+                        <thead>
+                            <tr><th>Algorithm</th><th>Final Output Sequence</th><th>Trace Steps</th><th>Peak Aux Structure</th><th>Primary Use Case</th></tr>
+                        </thead>
+                        <tbody id="fourway-summary-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Inorder vs Reverse Inorder Dual Lab -->
+            <div class="bst-glass-card bst-studio-card">
+                <div class="bst-section-head">
+                    <div>
+                        <h3>Inorder (Ascending) vs Reverse Inorder (Descending)</h3>
+                        <p class="bst-muted-text">Simultaneous demonstration showing how swapping Left &harr; Right recursion reverses sorted BST output.</p>
+                    </div>
+                    <button id="dual-play-btn" type="button" class="bst-btn bst-btn-sm bst-btn-primary">Animate Both Simultaneously</button>
+                </div>
+                <div class="bst-dual-grid">
+                    <div class="bst-dual-pane">
+                        <h4>Inorder: Left &rarr; Root &rarr; Right (Ascending)</h4>
+                        <svg id="dual-asc-svg" class="bst-dual-svg"></svg>
+                        <div id="dual-asc-output" class="bst-fw-output"></div>
+                    </div>
+                    <div class="bst-dual-pane">
+                        <h4>Reverse Inorder: Right &rarr; Root &rarr; Left (Descending)</h4>
+                        <svg id="dual-desc-svg" class="bst-dual-svg"></svg>
+                        <div id="dual-desc-output" class="bst-fw-output"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recursive vs Iterative Measured Comparison -->
+            <div class="bst-glass-card bst-studio-card">
+                <h3>Recursive vs Iterative Implementation Comparison (Genuine Measured Counts)</h3>
+                <p class="bst-muted-text">Corresponding recursive and iterative implementations always produce identical outputs; iterative stacks trade function-call frames for explicit pointer stacks.</p>
+                <div class="bst-table-scroll">
+                    <table class="bst-table">
+                        <thead>
+                            <tr><th>Variant</th><th>Output</th><th>Function Calls</th><th>Stack Push / Pop</th><th>Nodes Visited</th><th>Peak Depth / Stack</th><th>Complexity</th></tr>
+                        </thead>
+                        <tbody id="rec-vs-iter-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Balanced vs Skewed BST Lab -->
+            <div class="bst-glass-card bst-studio-card">
+                <div class="bst-section-head">
+                    <div>
+                        <h3>Balanced vs Skewed BST Traversal Laboratory</h3>
+                        <p class="bst-muted-text">Same 7 keys (10..70): Balanced [40,20,60,10,30,50,70] vs Right-Skewed [10..70]. Traversing all nodes still takes O(n) time, while auxiliary memory depends heavily on shape!</p>
+                    </div>
+                    <div class="bst-btn-row">
+                        <select id="shape-algo-select" class="bst-select bst-select-sm" aria-label="Comparison Traversal">
+                            <option value="inorder_recursive">Inorder (Recursive)</option>
+                            <option value="preorder_recursive">Preorder (Recursive)</option>
+                            <option value="postorder_recursive">Postorder (Recursive)</option>
+                            <option value="level_order">Level Order (BFS)</option>
+                        </select>
+                        <button id="shape-play-btn" type="button" class="bst-btn bst-btn-sm bst-btn-primary">Animate Shape Comparison</button>
+                    </div>
+                </div>
+                <div class="bst-dual-grid">
+                    <div class="bst-dual-pane">
+                        <h4>Balanced BST (Height = 2)</h4>
+                        <svg id="shape-bal-svg" class="bst-dual-svg"></svg>
+                    </div>
+                    <div class="bst-dual-pane">
+                        <h4>Right-Skewed BST (Height = 6)</h4>
+                        <svg id="shape-skew-svg" class="bst-dual-svg"></svg>
+                    </div>
+                </div>
+                <div id="shape-compare-stats" class="bst-table-scroll" style="margin-top:12px;"></div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             TAB 3: MORRIS TRAVERSAL STUDIO
+             ================================================================ -->
+        <section id="tab-morris" class="bst-tab-panel">
+            <div class="bst-glass-card bst-studio-card">
+                <div class="bst-section-head">
+                    <div>
+                        <h2>Morris Threaded Traversal Studio — O(1) Auxiliary Space</h2>
+                        <p class="bst-muted-text">Visualizes temporary predecessor links (dashed purple arrows) created and restored without modifying your original BST. Note: Algorithm runs in O(1) extra space; animation snapshots are visualization replay state only.</p>
+                    </div>
+                    <div class="bst-btn-row">
+                        <select id="morris-mode-select" class="bst-select bst-select-sm">
+                            <option value="morris_inorder">Morris Inorder (Left &rarr; Root &rarr; Right)</option>
+                            <option value="morris_preorder">Morris Preorder (Root &rarr; Left &rarr; Right)</option>
+                        </select>
+                        <button id="morris-restart-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">Restart</button>
+                        <button id="morris-prev-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">&larr; Prev</button>
+                        <button id="morris-play-btn" type="button" class="bst-btn bst-btn-sm bst-btn-primary">Play</button>
+                        <button id="morris-next-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">Next &rarr;</button>
+                    </div>
+                </div>
+
+                <div class="bst-morris-bar">
+                    <span id="morris-step-label" class="bst-step-counter">Step 1 / 1</span>
+                    <input id="morris-scrubber" type="range" min="0" max="0" value="0" style="flex:1;" aria-label="Morris Timeline">
+                    <div id="morris-stats" class="bst-morris-stats"></div>
+                </div>
+
+                <div class="bst-morris-grid">
+                    <div class="bst-morris-canvas-wrap">
+                        <svg id="morris-svg" class="bst-main-svg"></svg>
+                        <div id="morris-explain" class="bst-explain-main" style="margin-top:8px;"></div>
+                    </div>
+                    <div class="bst-morris-side">
+                        <div class="bst-subcard">
+                            <h4>Active Temporary Threads</h4>
+                            <div id="morris-threads-list"></div>
+                        </div>
+                        <div class="bst-subcard">
+                            <h4>Pointer State (Simulated)</h4>
+                            <div id="morris-pointer-box"></div>
+                        </div>
+                        <div class="bst-subcard">
+                            <h4>BST Restoration Check</h4>
+                            <div id="morris-restore-status"></div>
+                        </div>
+                        <div class="bst-subcard">
+                            <h4>Morris Output</h4>
+                            <div id="morris-output" class="bst-fw-output"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             TAB 4: BST RECONSTRUCTION LABORATORY
+             ================================================================ -->
+        <section id="tab-reconstruction" class="bst-tab-panel">
+            <div class="bst-glass-card bst-studio-card">
+                <div class="bst-section-head">
+                    <div>
+                        <h2>BST Reconstruction Laboratory</h2>
+                        <p class="bst-muted-text">Reconstruct valid BSTs from Preorder alone, Postorder alone, Inorder + Preorder, or Inorder + Postorder using strict min/max bounds.</p>
+                    </div>
+                </div>
+
+                <div class="bst-recon-controls">
+                    <div>
+                        <label for="recon-mode" class="bst-label">Reconstruction Mode</label>
+                        <select id="recon-mode" class="bst-select">
+                            <option value="preorder">Preorder Alone (O(n) Bounds)</option>
+                            <option value="postorder">Postorder Alone (O(n) Bounds)</option>
+                            <option value="inorder_preorder">Inorder + Preorder</option>
+                            <option value="inorder_postorder">Inorder + Postorder</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label id="recon-primary-label" for="recon-primary-input" class="bst-label">Preorder Sequence</label>
+                        <input id="recon-primary-input" type="text" class="bst-input" value="50, 30, 20, 40, 70, 60, 80">
+                    </div>
+                    <div id="recon-inorder-group" style="display:none;">
+                        <label for="recon-inorder-input" class="bst-label">Inorder Sequence (must be sorted)</label>
+                        <input id="recon-inorder-input" type="text" class="bst-input" value="20, 30, 40, 50, 60, 70, 80">
+                    </div>
+                    <div class="bst-recon-btns">
+                        <button id="recon-build-btn" type="button" class="bst-btn bst-btn-primary">Validate &amp; Build</button>
+                        <button id="recon-prev-btn" type="button" class="bst-btn bst-btn-outline">&larr;</button>
+                        <button id="recon-play-btn" type="button" class="bst-btn bst-btn-outline">Animate</button>
+                        <button id="recon-next-btn" type="button" class="bst-btn bst-btn-outline">&rarr;</button>
+                        <button id="recon-apply-btn" type="button" class="bst-btn bst-btn-accent">Load into Explorer</button>
+                    </div>
+                </div>
+
+                <div id="recon-error" class="bst-error-banner" style="display:none;"></div>
+                <svg id="recon-svg" class="bst-main-svg" style="height:360px;"></svg>
+                <div id="recon-step-info" class="bst-explain-banner" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="bst-glass-card bst-studio-card">
+                <h3>Why Inorder Traversal Alone Cannot Uniquely Identify a BST</h3>
+                <p class="bst-muted-text">Inorder traversal discards root/parent relationships — it only captures sorted key order. Both distinct BST shapes below produce the exact same Inorder output <code>[10, 20, 30]</code>:</p>
+                <div class="bst-dual-grid">
+                    <div class="bst-dual-pane">
+                        <h4>Tree A (Balanced: Root = 20) &rarr; Inorder: [10, 20, 30]</h4>
+                        <svg id="recon-ambig-a" class="bst-dual-svg" style="height:200px;"></svg>
+                    </div>
+                    <div class="bst-dual-pane">
+                        <h4>Tree B (Right-Skewed: Root = 10) &rarr; Inorder: [10, 20, 30]</h4>
+                        <svg id="recon-ambig-b" class="bst-dual-svg" style="height:200px;"></svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             TAB 5: COMPLEXITY DASHBOARD & EDUCATIONAL LEARNING SECTION
+             ================================================================ -->
+        <section id="tab-complexity" class="bst-tab-panel">
+            <div class="bst-glass-card bst-studio-card">
+                <h2>Time &amp; Auxiliary Space Complexity Dashboard</h2>
+                <p class="bst-muted-text">Where <strong>n</strong> = nodes, <strong>h</strong> = tree height (constant allowance for empty-tree base case), <strong>w</strong> = maximum width, and <strong>k</strong> = matching range keys. Auxiliary space excludes returned output storage.</p>
+                <div class="bst-table-scroll">
+                    <table class="bst-table">
+                        <thead>
+                            <tr><th>Algorithm</th><th>Time Complexity</th><th>Auxiliary Space</th><th>Engineering Analysis</th></tr>
+                        </thead>
+                        <tbody id="complexity-tbody"></tbody>
+                    </table>
+                </div>
+                <div id="complexity-charts" class="bst-charts-grid"></div>
+            </div>
+
+            <div class="bst-glass-card bst-studio-card">
+                <h2>Interactive Binary Search Tree &amp; Traversal Academy</h2>
+                <p class="bst-muted-text">Explore core CS concepts and launch any algorithm directly into the interactive Explorer.</p>
+                <div id="learning-academy-body"></div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             TAB 6: INTERACTIVE CHALLENGE ARENA
+             ================================================================ -->
+        <section id="tab-challenge" class="bst-tab-panel">
+            <div class="bst-glass-card bst-studio-card">
+                <div class="bst-section-head">
+                    <div>
+                        <h2>Interactive Challenge Arena</h2>
+                        <p class="bst-muted-text">Test your mastery by clicking nodes in traversal order, predicting stack/queue states, recursion depth, and Morris threads.</p>
+                    </div>
+                    <div class="bst-btn-row">
+                        <span id="challenge-score" class="bst-badge-neutral">Score: 0 / 0 · Streak: 0</span>
+                        <select id="challenge-difficulty" class="bst-select bst-select-sm" aria-label="Difficulty">
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate">Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                        </select>
+                        <button id="challenge-new-btn" type="button" class="bst-btn bst-btn-sm bst-btn-primary">New Question</button>
+                    </div>
+                </div>
+
+                <div class="bst-challenge-grid">
+                    <div>
+                        <svg id="challenge-svg" class="bst-main-svg" style="height:380px;"></svg>
+                    </div>
+                    <div class="bst-challenge-side">
+                        <h3 id="challenge-q-title">Challenge</h3>
+                        <p id="challenge-q-prompt" class="bst-challenge-prompt"></p>
+
+                        <div id="challenge-click-area">
+                            <div class="bst-label">Your Selected Visitation Sequence:</div>
+                            <div id="challenge-user-seq" class="bst-fw-output" style="min-height:44px;margin:8px 0;"></div>
+                            <button id="challenge-undo-click-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">Undo Last Click</button>
+                        </div>
+
+                        <div id="challenge-mcq-area" style="display:none;">
+                            <div id="challenge-choices" class="bst-mcq-list"></div>
+                            <button id="challenge-submit-choice" type="button" class="bst-btn bst-btn-primary" style="margin-top:10px;">Submit Answer</button>
+                        </div>
+
+                        <div class="bst-btn-row" style="margin-top:14px;">
+                            <button id="challenge-hint-btn" type="button" class="bst-btn bst-btn-sm bst-btn-outline">Show Hint</button>
+                            <button id="challenge-animate-btn" type="button" class="bst-btn bst-btn-sm bst-btn-accent">Animate Solution</button>
+                        </div>
+
+                        <div id="challenge-hint-box" class="bst-hint-box" style="display:none;"></div>
+                        <div id="challenge-feedback" class="bst-challenge-feedback" style="display:none;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ====================================================================
+         FULL-SCREEN COLLEGE PRESENTATION OVERLAY (18 SLIDES)
+         ==================================================================== -->
+    <section id="presentation-overlay" class="bst-pres-overlay" aria-hidden="true" aria-label="College Presentation Mode">
+        <div class="bst-pres-header">
+            <div class="bst-pres-title-group">
+                <span id="pres-slide-counter" class="bst-pres-counter">Slide 1 / 18</span>
+                <h2 id="pres-slide-title">Presentation Slide</h2>
+            </div>
+            <div class="bst-pres-controls">
+                <label class="bst-check-inline"><input id="pres-auto-toggle" type="checkbox"> Auto-Advance</label>
+                <button id="pres-prev-slide" type="button" class="bst-btn bst-btn-sm bst-btn-outline">&larr; Prev Slide</button>
+                <button id="pres-replay-btn" type="button" class="bst-btn bst-btn-sm bst-btn-primary">Replay Animation</button>
+                <button id="pres-next-slide" type="button" class="bst-btn bst-btn-sm bst-btn-outline">Next Slide &rarr;</button>
+                <button id="pres-close-btn" type="button" class="bst-btn bst-btn-sm bst-btn-danger">Exit (Esc)</button>
+            </div>
+        </div>
+        <div class="bst-pres-progress"><div id="pres-progress-fill" class="bst-pres-progress-fill"></div></div>
+
+        <p id="pres-slide-notes" class="bst-pres-notes"></p>
+
+        <div class="bst-pres-body">
+            <div class="bst-pres-visual">
+                <div id="pres-single-wrap" style="height:100%;">
+                    <svg id="pres-main-svg" class="bst-pres-svg"></svg>
+                </div>
+                <div id="pres-fourway-wrap" class="bst-pres-fourway" style="display:none;">
+                    <div class="bst-pres-fw-cell"><span>Inorder</span><svg data-pres-fw="in"></svg></div>
+                    <div class="bst-pres-fw-cell"><span>Preorder</span><svg data-pres-fw="pre"></svg></div>
+                    <div class="bst-pres-fw-cell"><span>Postorder</span><svg data-pres-fw="post"></svg></div>
+                    <div class="bst-pres-fw-cell"><span>Level Order</span><svg data-pres-fw="lvl"></svg></div>
+                </div>
+            </div>
+            <div class="bst-pres-code" id="pres-code-box"></div>
+        </div>
+
+        <div id="pres-output-box" class="bst-pres-footer"></div>
+    </section>
+</body>
+</html>

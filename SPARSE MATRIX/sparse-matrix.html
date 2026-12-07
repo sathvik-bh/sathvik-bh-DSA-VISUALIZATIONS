@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sparse Matrix Visualizer — DSA Visualizations</title>
+  <meta name="description" content="Interactive Sparse Matrix Visualization Studio: Triplet, CSR, CSC, Linked List, Simple & Fast Transpose, Arithmetic, Memory Savings, Live C Code, and Presentation Demo Mode." />
+  <link rel="stylesheet" href="./css/theme.css" />
+  <link rel="stylesheet" href="./css/sparse-matrix.css" />
+</head>
+<body>
+  <header class="top-nav">
+    <div class="nav-inner">
+      <a href="./index.html" class="brand-link">
+        <span class="brand-badge">DSA</span>
+        <span>DSA Visualizations</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="./index.html" class="nav-link">Home</a>
+        <a href="./sparse-matrix.html" class="nav-link active">Sparse Matrix</a>
+        <a href="./sparse-matrix.html?op=fast-transpose" class="nav-link">Fast Transpose</a>
+        <a href="./sparse-matrix.html?op=csr" class="nav-link">CSR &amp; CSC</a>
+        <a href="./sparse-matrix.html?op=add" class="nav-link">Arithmetic</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-accent btn-sm" id="btnLaunchDemo">🎓 Demo Mode</button>
+        <button type="button" class="btn btn-sm" data-theme-toggle aria-label="Toggle Dark or Light Theme">
+          <span data-theme-icon aria-hidden="true">🌙</span>
+          <span data-theme-label>Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="studio-shell">
+    <!-- Operation Selector & Quick Actions -->
+    <section class="glass-panel studio-toolbar" aria-label="Algorithm & Preset Toolbar">
+      <div class="toolbar-top">
+        <div class="toolbar-title-group">
+          <h1>Sparse Matrix Visualization Studio</h1>
+          <p>Zero-based indexing (0..R−1, 0..C−1) • True algorithmic snapshots • Keyboard: Space (Play), ←/→ (Step), R (Reset), F (Fullscreen)</p>
+        </div>
+
+        <div class="toolbar-quick-actions">
+          <label class="control-field">
+            <span>Preset:</span>
+            <select id="presetSelect" aria-label="Load Predefined Matrix Example"></select>
+          </label>
+          <button type="button" class="btn btn-sm" id="btnExportJson" title="Download matrix and triplet as JSON">Export JSON</button>
+          <button type="button" class="btn btn-sm" id="btnExportCsv" title="Download Matrix A as CSV">Export CSV</button>
+        </div>
+      </div>
+
+      <div id="opPills" class="op-pills" role="tablist" aria-label="Sparse Matrix Operations"></div>
+
+      <!-- Visible Color Legend -->
+      <div class="color-legend" aria-label="Visualization Color Legend">
+        <strong style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);">Legend:</strong>
+        <span class="legend-item"><span class="legend-swatch swatch-zero"></span>Zero (0)</span>
+        <span class="legend-item"><span class="legend-swatch swatch-nonzero"></span>Non-Zero</span>
+        <span class="legend-item"><span class="legend-swatch swatch-active"></span>Currently Processing</span>
+        <span class="legend-item"><span class="legend-swatch swatch-done"></span>Successfully Processed</span>
+        <span class="legend-item"><span class="legend-swatch swatch-transfer"></span>Transferring to Compressed</span>
+        <span class="legend-item"><span class="legend-swatch swatch-error"></span>Error / Invalid</span>
+      </div>
+    </section>
+
+    <!-- Validation Error Banner -->
+    <div id="validationBanner" class="validation-banner" role="alert" hidden>
+      <span aria-hidden="true">⛔</span>
+      <div>
+        <strong>Invalid Input / Incompatible Dimensions:</strong>
+        <span id="validationMsg"></span>
+      </div>
+    </div>
+
+    <!-- Interactive Matrix Editors -->
+    <section class="matrix-editors-grid" aria-label="Interactive Matrix Creation">
+      <!-- Matrix A Editor -->
+      <article class="glass-panel editor-card">
+        <div class="editor-header">
+          <h2>Matrix A <span class="pill">Primary Input</span></h2>
+          <div class="editor-controls">
+            <label class="control-field">
+              Rows:
+              <select id="rowsA" aria-label="Matrix A Rows">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                <option value="4" selected>4</option><option value="5">5</option><option value="6">6</option>
+                <option value="7">7</option><option value="8">8</option>
+              </select>
+            </label>
+            <label class="control-field">
+              Cols:
+              <select id="colsA" aria-label="Matrix A Columns">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                <option value="4">4</option><option value="5" selected>5</option><option value="6">6</option>
+                <option value="7">7</option><option value="8">8</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="editor-grid-wrap">
+          <div id="editableGridA" class="editable-matrix-grid"></div>
+        </div>
+
+        <div class="editor-footer-actions">
+          <label class="slider-field">
+            <span>Zeros: <strong id="zeroPctLabelA">75%</strong></span>
+            <input type="range" id="zeroSliderA" min="0" max="100" step="5" value="75" aria-label="Matrix A Zero Percentage" />
+          </label>
+          <button type="button" class="btn btn-sm" id="btnRandomA">🎲 Random</button>
+          <button type="button" class="btn btn-sm btn-danger" id="btnClearA">Clear (All 0)</button>
+        </div>
+      </article>
+
+      <!-- Matrix B Editor (Shown for A+B, A-B, A*B) -->
+      <article class="glass-panel editor-card" id="editorBCard" hidden>
+        <div class="editor-header">
+          <h2>Matrix B <span class="pill">Second Operand</span></h2>
+          <div class="editor-controls">
+            <label class="control-field">
+              Rows:
+              <select id="rowsB" aria-label="Matrix B Rows">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                <option value="4" selected>4</option><option value="5">5</option><option value="6">6</option>
+                <option value="7">7</option><option value="8">8</option>
+              </select>
+            </label>
+            <label class="control-field">
+              Cols:
+              <select id="colsB" aria-label="Matrix B Columns">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                <option value="4">4</option><option value="5" selected>5</option><option value="6">6</option>
+                <option value="7">7</option><option value="8">8</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="editor-grid-wrap">
+          <div id="editableGridB" class="editable-matrix-grid"></div>
+        </div>
+
+        <div class="editor-footer-actions">
+          <label class="slider-field">
+            <span>Zeros: <strong id="zeroPctLabelB">75%</strong></span>
+            <input type="range" id="zeroSliderB" min="0" max="100" step="5" value="75" aria-label="Matrix B Zero Percentage" />
+          </label>
+          <button type="button" class="btn btn-sm" id="btnRandomB">🎲 Random</button>
+          <button type="button" class="btn btn-sm btn-danger" id="btnClearB">Clear (All 0)</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Playback Controls & Timeline -->
+    <section class="glass-panel playback-bar" aria-label="Animation Controls">
+      <div class="playback-row">
+        <div class="playback-buttons">
+          <button type="button" class="btn btn-primary btn-sm" id="btnPlayPause">▶ Play</button>
+          <button type="button" class="btn btn-sm" id="btnPrev" title="Previous Step (ArrowLeft)">⏮ Prev Step</button>
+          <button type="button" class="btn btn-sm" id="btnNext" title="Next Step (ArrowRight)">Next Step ⏭</button>
+          <button type="button" class="btn btn-sm" id="btnRestart" title="Restart (R)">↺ Restart</button>
+          <button type="button" class="btn btn-sm" id="btnFullscreen" title="Fullscreen Visualization (F)">⛶ Fullscreen</button>
+        </div>
+
+        <div class="playback-meta">
+          <label class="control-field">
+            <span>Speed: <strong id="speedLabel">750 ms</strong></span>
+            <input type="range" id="speedSlider" min="150" max="1800" step="50" value="750" aria-label="Animation Speed in milliseconds" />
+          </label>
+          <span class="step-badge" id="stepBadge">Step 0 / 0</span>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <input type="range" class="timeline-scrubber" id="timelineScrubber" min="0" max="0" value="0" aria-label="Algorithm Execution Timeline Scrubber" />
+    </section>
+
+    <!-- Main Workspace: Visualization Stage + Live C Code -->
+    <section class="workspace-split">
+      <!-- Visualization Stage -->
+      <div class="glass-panel viz-stage" id="vizStage">
+        <div class="step-explanation-box">
+          <div class="step-phase-row">
+            <span class="phase-tag" id="stepPhaseTag">INIT</span>
+            <span class="pill" id="stepNnzCounter">Non-Zeros: 0</span>
+          </div>
+          <h2 class="step-title" id="stepTitle">Step Explanation</h2>
+          <p class="step-desc" id="stepDesc"></p>
+        </div>
+
+        <div id="vizPanelsRow" class="viz-panels-row"></div>
+        <div id="transposeCompareSlot"></div>
+      </div>
+
+      <!-- Live C Code & Complexity Panel -->
+      <aside class="glass-panel code-panel" aria-label="Live C Code and Pseudocode">
+        <div class="code-panel-header">
+          <h3 id="codeTitle">C Implementation</h3>
+          <div style="display:flex;gap:0.45rem;align-items:center;">
+            <div class="code-tabs" role="tablist">
+              <button type="button" class="code-tab active" data-code-tab="c">ANSI C</button>
+              <button type="button" class="code-tab" data-code-tab="pseudo">Pseudocode</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="btnCopyCode">Copy Code</button>
+          </div>
+        </div>
+
+        <div class="code-viewer" id="codeViewer" aria-live="polite"></div>
+
+        <div class="complexity-strip">
+          <div class="complexity-box">
+            <span>Time Complexity</span>
+            <strong id="timeCompVal">O(R × C)</strong>
+          </div>
+          <div class="complexity-box">
+            <span>Space Complexity</span>
+            <strong id="spaceCompVal">O(nnz)</strong>
+          </div>
+        </div>
+
+        <div>
+          <strong style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;">Key Variables</strong>
+          <div class="vars-list" id="varsList" style="margin-top:0.45rem;"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Memory Efficiency Dashboard -->
+    <section class="glass-panel memory-dashboard" aria-labelledby="memHeading">
+      <div class="memory-header">
+        <div>
+          <h2 id="memHeading">Real-Time Memory Efficiency Dashboard (Matrix A)</h2>
+          <p id="memAssumptionNote" style="margin:0.2rem 0 0;font-size:0.84rem;color:var(--text-muted);"></p>
+        </div>
+        <label class="control-field">
+          <span>Integer Size:</span>
+          <select id="intBytesSelect" aria-label="Assumed sizeof(int) in bytes">
+            <option value="2">2 bytes (16-bit int)</option>
+            <option value="4" selected>4 bytes (32-bit int)</option>
+            <option value="8">8 bytes (64-bit int)</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="memMetricsGrid" class="memory-metrics-grid"></div>
+      <div id="memBarsContainer" class="memory-bars-list"></div>
+    </section>
+
+    <!-- Operation History + Educational Panel -->
+    <section class="bottom-panels-grid">
+      <aside class="glass-panel history-card" aria-label="Operation History">
+        <h3 style="margin:0;">Operation History</h3>
+        <p style="margin:0.2rem 0 0;font-size:0.8rem;color:var(--text-muted);">Recent algorithm runs, edits, and exports</p>
+        <div id="historyList" class="history-list"></div>
+      </aside>
+
+      <section class="glass-panel edu-card" aria-label="Educational Reference Panel">
+        <h3 style="margin:0;">Sparse Matrix Educational Reference</h3>
+        <div class="edu-tabs" role="tablist">
+          <button type="button" class="edu-tab active" data-edu-tab="overview">Overview &amp; Pros/Cons</button>
+          <button type="button" class="edu-tab" data-edu-tab="formats">Storage Formats</button>
+          <button type="button" class="edu-tab" data-edu-tab="applications">Real-World Applications (7)</button>
+          <button type="button" class="edu-tab" data-edu-tab="complexity">Complexity Table</button>
+        </div>
+        <div id="eduContent"></div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Dedicated Projector-Friendly Presentation / Demo Mode Overlay -->
+  <div id="demoOverlay" class="demo-overlay" role="dialog" aria-modal="true" aria-label="Guided Presentation Demo Mode" hidden>
+    <div class="demo-topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+        <span class="brand-badge">DEMO</span>
+        <strong style="font-size:1.15rem;">Guided Presentation Mode</strong>
+      </div>
+
+      <div class="demo-stage-pills" data-demo-pills></div>
+
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" data-demo-fullscreen>⛶ Fullscreen</button>
+        <button type="button" class="btn btn-danger btn-sm" data-demo-close>✕ Exit Demo</button>
+      </div>
+    </div>
+
+    <div class="glass-panel" style="padding:1rem 1.25rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+      <div>
+        <h2 class="demo-big-title" data-demo-headline></h2>
+        <p style="margin:0.25rem 0 0;color:var(--text-secondary);" data-demo-summary></p>
+      </div>
+      <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" data-demo-prev-stage>← Prev Topic</button>
+        <button type="button" class="btn btn-primary btn-sm" data-demo-next-stage>Next Topic →</button>
+      </div>
+    </div>
+
+    <div class="glass-panel" style="padding:0.9rem 1.25rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+      <div class="demo-big-explanation" data-demo-step-text></div>
+      <div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;">
+        <span class="step-badge" data-demo-step-badge>Step 1 / 1</span>
+        <button type="button" class="btn btn-sm" data-demo-prev-step>⏮ Prev Step</button>
+        <button type="button" class="btn btn-primary btn-sm" data-demo-play>▶ Play Step-by-Step</button>
+        <button type="button" class="btn btn-sm" data-demo-next-step>Next Step ⏭</button>
+      </div>
+    </div>
+
+    <div class="demo-content-grid">
+      <div style="display:flex;flex-direction:column;gap:1rem;" data-demo-left></div>
+      <div style="display:flex;flex-direction:column;gap:1rem;" data-demo-right></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    DSA Visualizations • Sparse Matrix Module • Zero-Backend GitHub Pages Compatible
+  </footer>
+
+  <script type="module" src="./js/sparse/app.js"></script>
+</body>
+</html>

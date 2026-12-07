@@ -1,1 +1,435 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Binary Tree</title><link rel="stylesheet" href="../visualizer-assets/style.css"><main><header><a href="../index.html">← All modules</a><h1>Binary Tree</h1><p>Each node has at most two children; no ordering required.</p></header><section><h2>Interactive playground</h2><label>Value <input id="v" type="number" value="25"></label><div id="ops"></div><p id="msg" role="status"></p><div id="view"></div></section><section><h2>How it works</h2><p>Insert at first available level-order position. Delete using deepest rightmost replacement. Search breadth-first. O(n).</p><p>Preorder: root-left-right. Inorder: left-root-right. Postorder: left-right-root. Level order: breadth first. Each traversal takes O(n).</p></section></main><script>const $=id=>document.getElementById(id);const msg=s=>$("msg").textContent=s;const mode="binary";let root=null,timer,mark=new Set(),log=[];const N=v=>({v,l:null,r:null,h:1}),H=n=>n?n.h:0,F=n=>{n.h=1+Math.max(H(n.l),H(n.r));return n},B=n=>H(n.l)-H(n.r);function R(y){let x=y.l;y.l=x.r;x.r=y;F(y);log.push('Right rotation at '+y.v);return F(x)}function L(x){let y=x.r;x.r=y.l;y.l=x;F(x);log.push('Left rotation at '+x.v);return F(y)}function bal(n){F(n);if(mode==='avl'){if(B(n)>1){if(B(n.l)<0)n.l=L(n.l);return R(n)}if(B(n)<-1){if(B(n.r)>0)n.r=R(n.r);return L(n)}}return n}function ins(n,v){if(!n)return N(v);if(v<n.v)n.l=ins(n.l,v);if(v>n.v)n.r=ins(n.r,v);return bal(n)}function del(n,v){if(!n)return null;if(v<n.v)n.l=del(n.l,v);else if(v>n.v)n.r=del(n.r,v);else{if(!n.l)return n.r;if(!n.r)return n.l;let s=n.r;while(s.l)s=s.l;n.v=s.v;n.r=del(n.r,s.v)}return bal(n)}function level(){let q=root?[root]:[];for(let i=0;i<q.length;i++){if(q[i].l)q.push(q[i].l);if(q[i].r)q.push(q[i].r)}return q}function add(v){if(mode!=='binary'){root=ins(root,v);return}if(!root){root=N(v);return}for(let n of level()){if(!n.l){n.l=N(v);return}if(!n.r){n.r=N(v);return}}}function remove(v){if(mode!=='binary'){root=del(root,v);return}let q=level(),n=q.find(n=>n.v===v),last=q.at(-1);if(!n)return;if(q.length===1){root=null;return}n.v=last.v;for(let x of q){if(x.l===last)x.l=null;if(x.r===last)x.r=null}}function draw(){if(!root){$('view').textContent='Empty tree';return}let ps=[],es=[],i=0;function pos(n,d){if(!n)return null;let l=pos(n.l,d+1),p={n,x:45+i++*85,y:40+d*90};ps.push(p);let r=pos(n.r,d+1);if(l)es.push([p,l]);if(r)es.push([p,r]);return p}pos(root,0);$('view').innerHTML=`<svg width="${Math.max(350,i*85)}" height="${Math.max(...ps.map(p=>p.y))+60}" role="img" aria-label="Tree diagram">`+es.map(([a,b])=>`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#8194ad" stroke-width="2"/>`).join('')+ps.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="24" fill="${mark.has(p.n.v)?'#ffe495':'#dceaff'}" stroke="#1759b4"/><text x="${p.x}" y="${p.y+5}" text-anchor="middle">${p.n.v}</text>`+(mode==='avl'?`<text x="${p.x}" y="${p.y+40}" text-anchor="middle" font-size="12">BF ${B(p.n)}</text>`:'')).join('')+'</svg>'}function act(op){clearInterval(timer);mark.clear();log=[];let v=Number($('v').value),q=level(),found=q.some(n=>n.v===v);if(op==='Reset'||op==='Clear'){root=null;if(op==='Reset')[40,20,60,10,30,50,70].forEach(add);msg(op);draw();return}if(['Preorder','Inorder','Postorder','Level order'].includes(op)){let a=[];function walk(n){if(!n)return;if(op==='Preorder')a.push(n.v);walk(n.l);if(op==='Inorder')a.push(n.v);walk(n.r);if(op==='Postorder')a.push(n.v)}if(op==='Level order')a=q.map(n=>n.v);else walk(root);let i=0;timer=setInterval(()=>{if(i===a.length){clearInterval(timer);msg('Traversal: '+a.join(' → '));return}mark.clear();mark.add(a[i++]);draw();msg('Visited '+a.slice(0,i).join(' → '))},600);return}if(!$('v').value||!Number.isSafeInteger(v)||Math.abs(v)>9999)return msg('Enter integer from -9999 to 9999');if(op==='Insert'){if(found||q.length>=31)return msg('Duplicate or tree full');add(v);mark.add(v);msg('Inserted '+v)}if(op==='Delete'){if(!found)return msg('Not found');remove(v);msg('Deleted '+v)}if(op==='Search'){let path=[];if(mode==='binary'){for(let n of q){path.push(n.v);if(n.v===v)break}}else{let n=root;while(n){path.push(n.v);if(n.v===v)break;n=v<n.v?n.l:n.r}}path.forEach(x=>mark.add(x));msg((found?'Found':'Not found')+'; visited '+path.join(' → '))}if(log.length)msg($('msg').textContent+' | '+log.join('; '));draw()}for(let op of ['Insert','Delete','Search','Preorder','Inorder','Postorder','Level order','Reset','Clear']){let b=document.createElement('button');b.textContent=op;b.onclick=()=>act(op);$('ops').append(b)}act('Reset');</script></html>
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Binary Tree Visualizer &amp; C Algorithm Studio</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./assets/vendor/three.module.min.js"
+      }
+    }
+  </script>
+  <script src="./assets/vendor/prism.min.js"></script>
+  <script src="./assets/vendor/prism-c.min.js"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header & Navigation -->
+    <header class="topbar glass-panel">
+      <div class="topbar-brand">
+        <button id="btn-toggle-left" class="icon-btn" title="Toggle Controls Sidebar ( [ )" aria-label="Toggle Controls Sidebar">☰</button>
+        <a id="back-to-hub" href="../index.html" class="action-pill" title="Back to DSA Visualizations Hub">← All Modules</a>
+        <div class="brand-title-wrap">
+          <span class="brand-badge">3D DSA</span>
+          <div>
+            <h1 class="brand-title">Binary Tree Studio</h1>
+            <p class="brand-subtitle">15 Tree Structures • Traversals • Rotations • Live C Code</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tree Type Selector -->
+      <div class="tree-type-bar">
+        <label class="sr-only" for="select-tree-type">Select Binary Tree Type</label>
+        <select id="select-tree-type" class="tree-type-select" title="Switch Binary Tree Type"></select>
+        <div id="quick-type-pills" class="quick-type-pills" aria-label="Quick Tree Type Shortcuts">
+          <button type="button" class="qtype-pill active" data-type="general">General</button>
+          <button type="button" class="qtype-pill" data-type="bst">BST</button>
+          <button type="button" class="qtype-pill" data-type="avl">AVL</button>
+          <button type="button" class="qtype-pill" data-type="rbt">Red-Black</button>
+          <button type="button" class="qtype-pill" data-type="min-heap">Min Heap</button>
+          <button type="button" class="qtype-pill" data-type="max-heap">Max Heap</button>
+          <button type="button" class="qtype-pill" data-type="expression">Expression</button>
+          <button type="button" class="qtype-pill" data-type="threaded">Threaded</button>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-compare-modal" type="button" class="action-pill" title="BST vs AVL &amp; Structure Performance Comparison">Compare</button>
+        <button id="btn-reconstruct-modal" type="button" class="action-pill" title="Reconstruct Tree from Traversals">Reconstruct</button>
+        <button id="btn-learn-modal" type="button" class="action-pill accent-pill" title="Learn Binary Trees &amp; Applications">Learn DSA</button>
+        <button id="btn-present-mode" type="button" class="action-pill present-pill" title="Classroom Presentation Mode (P)">🎓 Present</button>
+        <button id="btn-theme" type="button" class="icon-btn" title="Toggle Dark / Light Theme (T)" aria-label="Toggle Dark or Light Theme">
+          <span id="theme-icon">☀</span>
+        </button>
+        <button id="btn-fullscreen" type="button" class="icon-btn" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">⛶</button>
+        <button id="btn-toggle-right" type="button" class="icon-btn" title="Toggle C Code &amp; Analytics Panel ( ] )" aria-label="Toggle Right Panel">◫</button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Workspace -->
+    <main class="workspace-grid" id="workspace-grid">
+      <!-- LEFT PANEL: Tree Config, Inputs, Operations, Traversals -->
+      <aside id="left-panel" class="side-panel left-panel glass-panel" aria-label="Controls and Operations">
+        <section class="control-card type-info-card">
+          <div class="panel-header">
+            <h2 id="type-heading">Binary Search Tree</h2>
+            <span id="type-badge" class="pill-tag">left &lt; root &lt; right</span>
+          </div>
+          <p id="type-definition" class="panel-summary"></p>
+          <div id="dup-policy-badge" class="policy-badge"></div>
+          <details class="type-details">
+            <summary>Properties, Pros/Cons, Complexity &amp; Apps</summary>
+            <div id="type-details-body" class="type-details-body"></div>
+          </details>
+        </section>
+
+        <!-- Dynamic Type-Specific Controls (General Parent, Expression, Threaded, Heap, AVL, RBT) -->
+        <section id="type-special-card" class="control-card hidden"></section>
+
+        <!-- Input & Tree Creation -->
+        <section class="control-card">
+          <h3 class="section-label">Create &amp; Modify Tree</h3>
+          <div class="input-row">
+            <label class="field">
+              <span>Node Value</span>
+              <input id="input-value" type="number" step="1" min="-9999" max="9999" value="35" placeholder="e.g. 35" />
+            </label>
+            <label class="field">
+              <span>2nd Value (LCA / Pair)</span>
+              <input id="input-value-b" type="number" step="1" min="-9999" max="9999" value="60" placeholder="e.g. 60" />
+            </label>
+          </div>
+
+          <div class="btn-row-2">
+            <button id="btn-insert-one" type="button" class="btn-primary">+ Insert</button>
+            <button id="btn-delete-one" type="button" class="btn-danger">− Delete</button>
+            <button id="btn-search-one" type="button">🔍 Search</button>
+            <button id="btn-lca" type="button">⑂ LCA (A, B)</button>
+          </div>
+
+          <div class="field-stack">
+            <label class="field">
+              <span>Insert Multiple Values (comma / space separated)</span>
+              <div class="inline-go">
+                <input id="input-batch" type="text" placeholder="e.g. 50, 30, 70, 20, 40" />
+                <button id="btn-insert-batch" type="button">Build</button>
+              </div>
+            </label>
+            <label class="field">
+              <span>Level-Order Input (with <code>null</code> placeholders)</span>
+              <div class="inline-go">
+                <input id="input-levelorder" type="text" placeholder="e.g. 10, 5, 15, null, 7, 12, 20" />
+                <button id="btn-build-levelorder" type="button">Load</button>
+              </div>
+            </label>
+          </div>
+
+          <div class="input-row compact-row">
+            <label class="field">
+              <span>Random Count</span>
+              <input id="input-random-count" type="number" min="1" max="31" value="7" />
+            </label>
+            <label class="field">
+              <span>Presets</span>
+              <select id="select-preset"></select>
+            </label>
+          </div>
+
+          <div class="btn-row-4">
+            <button id="btn-random" type="button" title="Generate random valid tree">🎲 Random</button>
+            <button id="btn-reset-sample" type="button" title="Reset to sample tree">↺ Reset</button>
+            <button id="btn-clear-tree" type="button" title="Clear entire tree">✕ Clear</button>
+            <button id="btn-undo" type="button" title="Undo last mutation (Ctrl+Z)">↶ Undo</button>
+          </div>
+          <div class="btn-row-2">
+            <button id="btn-redo" type="button" title="Redo mutation (Ctrl+Y)">↷ Redo</button>
+            <button id="btn-compare-two" type="button" title="Save snapshot or compare two trees">⇄ Compare 2 Trees</button>
+          </div>
+        </section>
+
+        <!-- Selected Node Editor -->
+        <section id="selected-node-card" class="control-card">
+          <div class="panel-header">
+            <h3 class="section-label">Selected Node</h3>
+            <span id="selected-node-badge" class="pill-tag">None (Click Node)</span>
+          </div>
+          <div id="selected-node-info" class="selected-info muted">Click any node in the canvas to inspect, edit its value, or query parent/sibling/ancestors.</div>
+          <div id="selected-node-actions" class="hidden">
+            <div class="inline-go">
+              <input id="input-edit-node" type="text" placeholder="New value" />
+              <button id="btn-edit-node" type="button">Update</button>
+            </div>
+            <div class="btn-row-2" style="margin-top:6px;">
+              <button type="button" class="sel-query-btn" data-q="nodeDepth">Depth</button>
+              <button type="button" class="sel-query-btn" data-q="findParent">Parent</button>
+              <button type="button" class="sel-query-btn" data-q="findSibling">Sibling</button>
+              <button type="button" class="sel-query-btn" data-q="findAncestors">Ancestors</button>
+              <button type="button" class="sel-query-btn" data-q="findDescendants">Descendants</button>
+              <button type="button" class="sel-query-btn" data-q="deleteSelected">Delete Node</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Traversals -->
+        <section class="control-card">
+          <div class="panel-header">
+            <h3 class="section-label">Tree Traversals</h3>
+            <label class="mini-switch" title="Switch DFS between Recursive Call Stack and Iterative Explicit Stack">
+              <input id="chk-iterative-dfs" type="checkbox" />
+              <span>Iterative</span>
+            </label>
+          </div>
+          <div class="btn-row-3">
+            <button type="button" class="trav-btn" data-trav="inorder">Inorder</button>
+            <button type="button" class="trav-btn" data-trav="preorder">Preorder</button>
+            <button type="button" class="trav-btn" data-trav="postorder">Postorder</button>
+            <button type="button" class="trav-btn" data-trav="level">Level Order</button>
+            <button type="button" class="trav-btn" data-trav="reverse-level">Rev Level</button>
+            <button type="button" class="trav-btn" data-trav="zigzag">Zigzag</button>
+          </div>
+          <button id="btn-compare-traversals" type="button" class="btn-full" style="margin-top:6px;">Compare All Traversals</button>
+        </section>
+
+        <!-- Applicable Operations -->
+        <section class="control-card">
+          <h3 class="section-label">Tree Operations &amp; Checks</h3>
+          <div id="ops-grid" class="btn-row-2"></div>
+          <details class="unsupported-details" id="unsupported-ops-wrap">
+            <summary>Why some operations are unavailable</summary>
+            <ul id="unsupported-ops-list" class="unsupported-list"></ul>
+          </details>
+        </section>
+
+        <!-- Import / Export -->
+        <section class="control-card">
+          <h3 class="section-label">Export &amp; Import</h3>
+          <div class="btn-row-2">
+            <button id="btn-export-json" type="button">⬇ JSON</button>
+            <button id="btn-import-json-trigger" type="button">⬆ Import JSON</button>
+            <button id="btn-export-png" type="button">🖼 Export PNG</button>
+            <button id="btn-export-svg" type="button">📐 Export SVG</button>
+          </div>
+          <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
+        </section>
+      </aside>
+
+      <!-- CENTER STAGE: Canvas, Legend, Heap Array, Traversal Strip, Playback Bar -->
+      <section class="center-stage glass-panel" aria-label="Interactive Tree Canvas">
+        <!-- Live Narration Banner -->
+        <div id="narration-bar" class="narration-bar" role="status" aria-live="polite">
+          <span id="narration-badge" class="narration-badge">READY</span>
+          <span id="narration-text">Select an operation, insert values, or run a traversal to see step-by-step execution.</span>
+        </div>
+
+        <!-- Canvas Toolbar & Legend -->
+        <div class="canvas-toolbar">
+          <div class="toolbar-group">
+            <button id="btn-zoom-in" type="button" title="Zoom In (+)">+</button>
+            <button id="btn-zoom-out" type="button" title="Zoom Out (-)">−</button>
+            <button id="btn-fit" type="button" title="Fit Tree to Screen">Fit</button>
+            <button id="btn-reset-cam" type="button" title="Reset Camera">Reset Cam</button>
+            <label class="mini-switch">
+              <input id="chk-show-stats" type="checkbox" checked />
+              <span>Labels</span>
+            </label>
+          </div>
+
+          <div class="toolbar-group view-mode-group" role="group" aria-label="Visualization Mode">
+            <button type="button" class="view-mode-btn" data-mode="2d">2D</button>
+            <button type="button" class="view-mode-btn active" data-mode="3d-style">3D-Style</button>
+            <button type="button" class="view-mode-btn" data-mode="webgl">3D Orbit</button>
+          </div>
+        </div>
+
+        <!-- Color Legend -->
+        <div class="color-legend" aria-label="Node State Color Legend">
+          <span class="leg-item"><i class="dot dot-blue"></i>Normal</span>
+          <span class="leg-item"><i class="dot dot-yellow"></i>Active / Processing</span>
+          <span class="leg-item"><i class="dot dot-green"></i>Found / Inserted</span>
+          <span class="leg-item"><i class="dot dot-purple"></i>Visited</span>
+          <span class="leg-item"><i class="dot dot-red"></i>Delete / Violation</span>
+          <span class="leg-item"><i class="dot dot-orange"></i>Rotation / Swap</span>
+        </div>
+
+        <!-- Tree Viewport -->
+        <div id="canvas-stage" class="canvas-stage">
+          <div id="tree-svg-host" class="tree-host"></div>
+          <div id="tree-webgl-host" class="tree-host hidden"></div>
+          <div id="node-tooltip" class="node-tooltip hidden"></div>
+          <div id="invariant-pill" class="invariant-pill">Invariant: Valid</div>
+        </div>
+
+        <!-- Heap Synchronized 0-Based Array View (Visible for Min/Max Heap) -->
+        <div id="heap-array-bar" class="heap-array-bar hidden">
+          <div class="heap-array-head">
+            <strong>0-Based Array Representation</strong>
+            <span id="heap-formula-badge" class="mono">Parent: (i-1)/2 | Left: 2i+1 | Right: 2i+2</span>
+          </div>
+          <div id="heap-array-cells" class="heap-array-cells"></div>
+        </div>
+
+        <!-- Traversal Output & Auxiliary Stack/Queue Strip -->
+        <div id="aux-strip" class="aux-strip hidden">
+          <div class="aux-box">
+            <span class="aux-title" id="aux-dir-label">Traversal Sequence</span>
+            <div id="traversal-sequence" class="aux-chips"></div>
+          </div>
+          <div class="aux-box">
+            <span class="aux-title" id="aux-struct-label">Recursion Call Stack</span>
+            <div id="aux-struct-items" class="aux-chips"></div>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Playback Controls -->
+        <div class="playback-bar">
+          <div class="playback-buttons">
+            <button id="btn-step-restart" type="button" title="Restart Steps">⏮</button>
+            <button id="btn-step-prev" type="button" title="Previous Step (←)">◀ Prev</button>
+            <button id="btn-step-play" type="button" class="btn-primary" title="Play / Pause (Space)">▶ Play</button>
+            <button id="btn-step-next" type="button" title="Next Step (→)">Next ▶</button>
+            <button id="btn-step-end" type="button" title="Jump to Final Step">⏭</button>
+          </div>
+          <div class="playback-progress">
+            <input id="step-slider" type="range" min="0" max="0" value="0" aria-label="Animation Step Timeline" />
+            <span id="step-counter" class="mono">Step 0 / 0</span>
+          </div>
+          <div class="playback-speed">
+            <label for="select-speed">Speed</label>
+            <select id="select-speed">
+              <option value="0.25">0.25x</option>
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+              <option value="3">3x</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: Live C Code, Analytics, Memory, History -->
+      <aside id="right-panel" class="side-panel right-panel glass-panel" aria-label="Code, Analytics, and Memory">
+        <div class="right-tabs" role="tablist">
+          <button type="button" class="rtab active" data-rtab="code">C Code</button>
+          <button type="button" class="rtab" data-rtab="analytics">Analytics</button>
+          <button type="button" class="rtab" data-rtab="memory">Memory</button>
+          <button type="button" class="rtab" data-rtab="history">History</button>
+        </div>
+
+        <!-- C Code Tab -->
+        <div class="rtab-pane active" data-rpane="code">
+          <div class="code-header">
+            <div>
+              <strong id="code-title">BST Insert</strong>
+              <div class="code-complexity-badges">
+                <span id="code-time-badge" class="pill-tag">Time: O(log n)</span>
+                <span id="code-space-badge" class="pill-tag">Aux Space: O(1)</span>
+              </div>
+            </div>
+            <button id="btn-copy-code" type="button" class="btn-sm">Copy C</button>
+          </div>
+
+          <div id="live-vars-strip" class="live-vars-strip"></div>
+
+          <div class="code-box-wrap">
+            <div class="code-sublabel">Compilable C Implementation (Active Line Synced)</div>
+            <div id="c-code-lines" class="c-code-lines mono"></div>
+          </div>
+
+          <details class="code-details">
+            <summary>C Struct &amp; Helper Definition</summary>
+            <pre id="c-struct-code" class="code-pre"><code class="language-c"></code></pre>
+          </details>
+
+          <details class="code-details" open>
+            <summary>Algorithm Pseudocode</summary>
+            <ol id="pseudocode-list" class="pseudocode-list"></ol>
+          </details>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div class="rtab-pane" data-rpane="analytics">
+          <div class="analytics-note">
+            <strong>Height Convention:</strong> Single-node tree = <code>0</code>, Empty tree = <code>-1</code>.<br />
+            <strong>Memory Assumption:</strong> 64-bit pointers (<code>24B</code> standard node, <code>32B</code> AVL/Threaded, <code>40B</code> RBT, <code>4B/int</code> Heap array).
+          </div>
+          <div id="analytics-grid" class="analytics-grid"></div>
+        </div>
+
+        <!-- Simulated Memory Tab -->
+        <div class="rtab-pane" data-rpane="memory">
+          <div class="analytics-note">
+            <strong>Simulated Heap Memory:</strong> Addresses (<code>0x1000+</code>) are illustrative slots demonstrating <code>malloc()</code>, child pointers, <code>NULL</code> links, and <code>free()</code>—not actual OS memory addresses.
+          </div>
+          <div id="memory-panel-host"></div>
+        </div>
+
+        <!-- History & Shortcuts Tab -->
+        <div class="rtab-pane" data-rpane="history">
+          <div class="panel-header">
+            <h3 class="section-label">Operation History</h3>
+            <button id="btn-clear-history" type="button" class="btn-sm">Clear</button>
+          </div>
+          <ul id="history-list" class="history-list"></ul>
+          <div class="shortcuts-box">
+            <strong>Keyboard Shortcuts</strong>
+            <div class="shortcut-grid">
+              <span><code>Space</code> Play / Pause</span>
+              <span><code>←</code> / <code>→</code> Prev / Next Step</span>
+              <span><code>Ctrl+Z</code> / <code>Ctrl+Y</code> Undo / Redo</span>
+              <span><code>+</code> / <code>−</code> Zoom In / Out</span>
+              <span><code>T</code> Dark / Light Theme</span>
+              <span><code>P</code> Presentation Mode</span>
+              <span><code>F</code> Fullscreen</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- PRESENTATION MODE OVERLAY -->
+    <div id="presentation-overlay" class="modal-overlay hidden" role="dialog" aria-label="Classroom Presentation Mode">
+      <div class="presentation-shell glass-panel">
+        <div class="pres-header">
+          <div>
+            <span class="brand-badge">CLASSROOM DEMO</span>
+            <h2 id="pres-slide-title">1. Introduction to Binary Trees</h2>
+          </div>
+          <div class="pres-controls">
+            <button id="pres-prev-slide" type="button">◀ Prev Slide</button>
+            <span id="pres-slide-counter" class="mono">1 / 12</span>
+            <button id="pres-next-slide" type="button" class="btn-primary">Next Slide ▶</button>
+            <label class="mini-switch">
+              <input id="pres-auto-advance" type="checkbox" />
+              <span>Auto-Advance</span>
+            </label>
+            <button id="pres-exit" type="button" class="btn-danger">✕ Exit</button>
+          </div>
+        </div>
+
+        <div id="pres-stage" class="pres-stage">
+          <div id="pres-canvas-host" class="pres-canvas-host"></div>
+          <div id="pres-compare-host" class="pres-compare-host hidden"></div>
+        </div>
+
+        <div class="pres-footer">
+          <div id="pres-notes" class="pres-notes"></div>
+          <div class="pres-step-controls">
+            <button id="pres-step-prev" type="button">◀ Step</button>
+            <button id="pres-step-play" type="button" class="btn-primary">▶ Play Steps</button>
+            <button id="pres-step-next" type="button">Step ▶</button>
+            <span id="pres-step-status" class="mono"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODALS: Learn DSA, Comparison, Tree Reconstruction, Traversal Comparison -->
+    <div id="modal-backdrop" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-card glass-panel">
+        <div class="modal-head">
+          <h2 id="modal-title">Modal Title</h2>
+          <button id="modal-close" type="button" class="icon-btn" aria-label="Close Modal">✕</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

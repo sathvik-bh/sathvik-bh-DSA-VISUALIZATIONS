@@ -1,1 +1,378 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Avl Tree</title><link rel="stylesheet" href="../visualizer-assets/style.css"><main><header><a href="../index.html">← All modules</a><h1>Avl Tree</h1><p>A self-balancing BST with balance factors shown.</p></header><section><h2>Interactive playground</h2><label>Value <input id="v" type="number" value="25"></label><div id="ops"></div><p id="msg" role="status"></p><div id="view"></div></section><section><h2>How it works</h2><p>Balance factor = left height − right height. LL uses right rotation; RR left; LR left then right; RL right then left. O(log n) operations.</p><p>Preorder: root-left-right. Inorder: left-root-right. Postorder: left-right-root. Level order: breadth first. Each traversal takes O(n).</p></section></main><script>const $=id=>document.getElementById(id);const msg=s=>$("msg").textContent=s;const mode="avl";let root=null,timer,mark=new Set(),log=[];const N=v=>({v,l:null,r:null,h:1}),H=n=>n?n.h:0,F=n=>{n.h=1+Math.max(H(n.l),H(n.r));return n},B=n=>H(n.l)-H(n.r);function R(y){let x=y.l;y.l=x.r;x.r=y;F(y);log.push('Right rotation at '+y.v);return F(x)}function L(x){let y=x.r;x.r=y.l;y.l=x;F(x);log.push('Left rotation at '+x.v);return F(y)}function bal(n){F(n);if(mode==='avl'){if(B(n)>1){if(B(n.l)<0)n.l=L(n.l);return R(n)}if(B(n)<-1){if(B(n.r)>0)n.r=R(n.r);return L(n)}}return n}function ins(n,v){if(!n)return N(v);if(v<n.v)n.l=ins(n.l,v);if(v>n.v)n.r=ins(n.r,v);return bal(n)}function del(n,v){if(!n)return null;if(v<n.v)n.l=del(n.l,v);else if(v>n.v)n.r=del(n.r,v);else{if(!n.l)return n.r;if(!n.r)return n.l;let s=n.r;while(s.l)s=s.l;n.v=s.v;n.r=del(n.r,s.v)}return bal(n)}function level(){let q=root?[root]:[];for(let i=0;i<q.length;i++){if(q[i].l)q.push(q[i].l);if(q[i].r)q.push(q[i].r)}return q}function add(v){if(mode!=='binary'){root=ins(root,v);return}if(!root){root=N(v);return}for(let n of level()){if(!n.l){n.l=N(v);return}if(!n.r){n.r=N(v);return}}}function remove(v){if(mode!=='binary'){root=del(root,v);return}let q=level(),n=q.find(n=>n.v===v),last=q.at(-1);if(!n)return;if(q.length===1){root=null;return}n.v=last.v;for(let x of q){if(x.l===last)x.l=null;if(x.r===last)x.r=null}}function draw(){if(!root){$('view').textContent='Empty tree';return}let ps=[],es=[],i=0;function pos(n,d){if(!n)return null;let l=pos(n.l,d+1),p={n,x:45+i++*85,y:40+d*90};ps.push(p);let r=pos(n.r,d+1);if(l)es.push([p,l]);if(r)es.push([p,r]);return p}pos(root,0);$('view').innerHTML=`<svg width="${Math.max(350,i*85)}" height="${Math.max(...ps.map(p=>p.y))+60}" role="img" aria-label="Tree diagram">`+es.map(([a,b])=>`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#8194ad" stroke-width="2"/>`).join('')+ps.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="24" fill="${mark.has(p.n.v)?'#ffe495':'#dceaff'}" stroke="#1759b4"/><text x="${p.x}" y="${p.y+5}" text-anchor="middle">${p.n.v}</text>`+(mode==='avl'?`<text x="${p.x}" y="${p.y+40}" text-anchor="middle" font-size="12">BF ${B(p.n)}</text>`:'')).join('')+'</svg>'}function act(op){clearInterval(timer);mark.clear();log=[];let v=Number($('v').value),q=level(),found=q.some(n=>n.v===v);if(op==='Reset'||op==='Clear'){root=null;if(op==='Reset')[40,20,60,10,30,50,70].forEach(add);msg(op);draw();return}if(['Preorder','Inorder','Postorder','Level order'].includes(op)){let a=[];function walk(n){if(!n)return;if(op==='Preorder')a.push(n.v);walk(n.l);if(op==='Inorder')a.push(n.v);walk(n.r);if(op==='Postorder')a.push(n.v)}if(op==='Level order')a=q.map(n=>n.v);else walk(root);let i=0;timer=setInterval(()=>{if(i===a.length){clearInterval(timer);msg('Traversal: '+a.join(' → '));return}mark.clear();mark.add(a[i++]);draw();msg('Visited '+a.slice(0,i).join(' → '))},600);return}if(!$('v').value||!Number.isSafeInteger(v)||Math.abs(v)>9999)return msg('Enter integer from -9999 to 9999');if(op==='Insert'){if(found||q.length>=31)return msg('Duplicate or tree full');add(v);mark.add(v);msg('Inserted '+v)}if(op==='Delete'){if(!found)return msg('Not found');remove(v);msg('Deleted '+v)}if(op==='Search'){let path=[];if(mode==='binary'){for(let n of q){path.push(n.v);if(n.v===v)break}}else{let n=root;while(n){path.push(n.v);if(n.v===v)break;n=v<n.v?n.l:n.r}}path.forEach(x=>mark.add(x));msg((found?'Found':'Not found')+'; visited '+path.join(' → '))}if(log.length)msg($('msg').textContent+' | '+log.join('; '));draw()}for(let op of ['Insert','Delete','Search','Preorder','Inorder','Postorder','Level order','Reset','Clear']){let b=document.createElement('button');b.textContent=op;b.onclick=()=>act(op);$('ops').append(b)}act('Reset');</script></html>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AVL Tree Visualizer — Interactive Self-Balancing BST Learning Platform</title>
+  <link rel="icon" type="image/svg+xml" href="assets/avl-icon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/avl-engine.js"></script>
+  <script defer src="js/c-code.js"></script>
+  <script defer src="js/tree-renderer.js"></script>
+  <script defer src="js/animation-controller.js"></script>
+  <script defer src="js/rotation-studio.js"></script>
+  <script defer src="js/modes.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body class="avl-app-body">
+  <!-- Top Header & Navigation -->
+  <header class="avl-topbar">
+    <div class="avl-brand">
+      <div class="avl-brand-icon" aria-hidden="true">AVL</div>
+      <div>
+        <h1>AVL Tree Visualizer</h1>
+        <p class="avl-subtitle">Self-Balancing Binary Search Tree Laboratory</p>
+      </div>
+      <div id="global-balance-badge" class="avl-status-pill valid" role="status">
+        <span class="avl-pulse-dot"></span>
+        <span id="global-balance-text">AVL Valid</span>
+      </div>
+    </div>
+
+    <nav class="avl-main-nav" role="tablist" aria-label="Application Modules">
+      <button class="avl-nav-btn active" data-tab="playground" role="tab" aria-selected="true">Playground</button>
+      <button class="avl-nav-btn" data-tab="studio" role="tab" aria-selected="false">Rotation Studio</button>
+      <button class="avl-nav-btn" data-tab="lab" role="tab" aria-selected="false">Balance Lab</button>
+      <button class="avl-nav-btn" data-tab="compare" role="tab" aria-selected="false">BST vs AVL</button>
+      <button class="avl-nav-btn" data-tab="simulator" role="tab" aria-selected="false">Rotation Quiz</button>
+      <button class="avl-nav-btn" data-tab="challenge" role="tab" aria-selected="false">Challenge Arena</button>
+      <button class="avl-nav-btn" data-tab="learn" role="tab" aria-selected="false">Fundamentals &amp; Complexity</button>
+    </nav>
+
+    <div class="avl-topbar-actions">
+      <button id="btn-presentation" class="avl-btn avl-btn-accent" title="Launch 17-slide full-screen college presentation">
+        Presentation Mode
+      </button>
+      <button id="btn-download-full-c" class="avl-btn" title="Download complete compilable C program">
+        Download .C
+      </button>
+      <button id="btn-theme-toggle" class="avl-btn" title="Switch Light / Dark Theme" aria-label="Toggle Light or Dark Theme">
+        Dark Theme
+      </button>
+    </div>
+  </header>
+
+  <main class="avl-main">
+    <!-- ==================== TAB 1: PLAYGROUND ==================== -->
+    <section id="tab-playground" class="avl-tab-panel active">
+      <!-- Command Control Ribbon -->
+      <div class="avl-control-ribbon glass-card">
+        <div class="avl-ctrl-group">
+          <label class="avl-ctrl-label" for="input-value">Single Key</label>
+          <div class="avl-input-row">
+            <input id="input-value" type="number" class="avl-input avl-input-sm" placeholder="e.g. 25" value="25">
+            <button id="btn-insert" class="avl-btn avl-btn-primary">Insert</button>
+            <button id="btn-delete" class="avl-btn avl-btn-danger">Delete</button>
+            <button id="btn-search" class="avl-btn avl-btn-cyan">Search</button>
+          </div>
+          <div class="avl-mini-opts">
+            <label>Search:
+              <select id="select-search-mode" class="avl-select-xs">
+                <option value="recursive">Recursive</option>
+                <option value="iterative">Iterative</option>
+              </select>
+            </label>
+            <label>2-Child Delete:
+              <select id="select-del-strategy" class="avl-select-xs">
+                <option value="successor">Inorder Successor</option>
+                <option value="predecessor">Inorder Predecessor</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="avl-ctrl-group">
+          <label class="avl-ctrl-label" for="input-bulk">Bulk Insert (CSV)</label>
+          <div class="avl-input-row">
+            <input id="input-bulk" type="text" class="avl-input" placeholder="e.g. 40, 20, 60, 10, 30" value="40, 20, 60, 10, 30, 50, 70">
+            <button id="btn-bulk-insert" class="avl-btn">Build</button>
+          </div>
+          <div class="avl-mini-opts">
+            <label>Random: <input id="rand-count" type="number" class="avl-input-xs" value="9" min="1" max="31" title="Node count"> nodes</label>
+            <label>[<input id="rand-min" type="number" class="avl-input-xs" value="-20" title="Min value"> , <input id="rand-max" type="number" class="avl-input-xs" value="99" title="Max value">]</label>
+            <button id="btn-random-tree" class="avl-btn avl-btn-xs">Generate</button>
+          </div>
+        </div>
+
+        <div class="avl-ctrl-group">
+          <label class="avl-ctrl-label" for="select-example">Predefined Examples &amp; History</label>
+          <div class="avl-input-row">
+            <select id="select-example" class="avl-select">
+              <option value="balanced">Balanced AVL Tree</option>
+              <option value="empty">Empty AVL Tree</option>
+              <option value="single">Single-Node AVL Tree</option>
+              <option value="ll">LL Imbalance (Insert 10)</option>
+              <option value="rr">RR Imbalance (Insert 30)</option>
+              <option value="lr">LR Imbalance (Insert 20)</option>
+              <option value="rl">RL Imbalance (Insert 20)</option>
+              <option value="deletion_rebalance">Deletion Rebalance (Del 60)</option>
+              <option value="deletion_multi">Multi-Rotation Deletion (Del 85)</option>
+            </select>
+            <button id="btn-load-example" class="avl-btn avl-btn-primary">Load</button>
+          </div>
+          <div class="avl-mini-opts">
+            <button id="btn-undo" class="avl-btn avl-btn-xs" title="Undo (Ctrl+Z)">Undo</button>
+            <button id="btn-redo" class="avl-btn avl-btn-xs" title="Redo (Ctrl+Y)">Redo</button>
+            <button id="btn-clear-tree" class="avl-btn avl-btn-xs">Clear</button>
+            <button id="btn-reset-demo" class="avl-btn avl-btn-xs">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast / Status Feedback -->
+      <div id="toast-bar" class="avl-toast" role="alert" aria-live="polite"></div>
+
+      <!-- Main Workspace Split Grid -->
+      <div class="avl-workspace-grid">
+        <!-- Center Stage: Tree Canvas & Animation Playback -->
+        <div class="avl-stage-column">
+          <div id="canvas-card" class="avl-canvas-card glass-card">
+            <div class="avl-canvas-toolbar">
+              <div class="avl-tool-cluster">
+                <button id="btn-zoom-in" class="avl-icon-btn" title="Zoom In">+</button>
+                <button id="btn-zoom-out" class="avl-icon-btn" title="Zoom Out">−</button>
+                <button id="btn-fit" class="avl-btn avl-btn-xs">Fit</button>
+                <button id="btn-reset-view" class="avl-btn avl-btn-xs">Reset View</button>
+                <button id="btn-fullscreen" class="avl-btn avl-btn-xs">Fullscreen</button>
+              </div>
+              <div class="avl-tool-cluster">
+                <label class="avl-chip-toggle"><input type="checkbox" id="toggle-3d" checked> 3D Style</label>
+                <label class="avl-chip-toggle"><input type="checkbox" id="toggle-labels" checked> H &amp; BF</label>
+                <label class="avl-chip-toggle"><input type="checkbox" id="toggle-memory-panel" checked> Memory</label>
+                <label class="avl-chip-toggle"><input type="checkbox" id="toggle-stack-panel" checked> Stack</label>
+              </div>
+              <div class="avl-tool-cluster">
+                <button id="btn-export-png" class="avl-btn avl-btn-xs">PNG</button>
+                <button id="btn-export-svg" class="avl-btn avl-btn-xs">SVG</button>
+                <button id="btn-export-json" class="avl-btn avl-btn-xs">Export JSON</button>
+                <button id="btn-import-json" class="avl-btn avl-btn-xs">Import JSON</button>
+                <input type="file" id="file-import-json" accept=".json,application/json" hidden>
+              </div>
+            </div>
+
+            <!-- Step Explanation Banner -->
+            <div id="step-explanation-banner" class="avl-stage-banner">
+              <strong>Ready</strong>
+              <span>Insert, delete, search, traverse, or load a rotation example to see step-by-step execution.</span>
+            </div>
+
+            <!-- Interactive SVG Tree Viewport -->
+            <div id="main-tree-canvas" class="avl-tree-viewport"></div>
+
+            <!-- Accessible Color & Badge Legend -->
+            <div class="avl-legend-bar" aria-label="Node Color Legend">
+              <span class="avl-leg"><i class="dot blue"></i>Normal</span>
+              <span class="avl-leg"><i class="dot yellow"></i>Examined</span>
+              <span class="avl-leg"><i class="dot green"></i>Balanced / Found / Inserted</span>
+              <span class="avl-leg"><i class="dot red"></i>Unbalanced / Deleted</span>
+              <span class="avl-leg"><i class="dot orange"></i>Rotation Pivot</span>
+              <span class="avl-leg"><i class="dot purple"></i>Visited</span>
+              <span class="avl-leg"><i class="dot cyan"></i>Search Path</span>
+              <span class="avl-leg"><i class="dot grey"></i>Inactive Subtree</span>
+            </div>
+
+            <!-- Animation Playback & Timeline -->
+            <div class="avl-playback-bar">
+              <div class="avl-play-btns">
+                <button id="anim-restart" class="avl-btn avl-btn-xs" title="Restart">⏮</button>
+                <button id="anim-prev" class="avl-btn avl-btn-xs" title="Previous Step (Left Arrow)">◀ Prev</button>
+                <button id="anim-play" class="avl-btn avl-btn-primary avl-btn-xs" title="Play / Pause (Space)">▶ Play</button>
+                <button id="anim-next" class="avl-btn avl-btn-xs" title="Next Step (Right Arrow)">Next ▶</button>
+                <button id="anim-finish" class="avl-btn avl-btn-xs" title="Jump to Final Step">⏭</button>
+                <button id="anim-reset" class="avl-btn avl-btn-xs" title="Reset Animation">Reset</button>
+              </div>
+              <div class="avl-timeline-wrap">
+                <input id="anim-scrubber" type="range" min="0" max="0" value="0" aria-label="Execution Timeline">
+                <span id="anim-progress-text" class="avl-mono-sm">Step 0 / 0 (0%)</span>
+              </div>
+              <div class="avl-speed-wrap">
+                <label for="anim-speed">Speed:</label>
+                <select id="anim-speed" class="avl-select-xs">
+                  <option value="0.25">0.25x</option>
+                  <option value="0.5">0.5x</option>
+                  <option value="1" selected>1x</option>
+                  <option value="1.5">1.5x</option>
+                  <option value="2">2x</option>
+                  <option value="3">3x</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Traversals Bar & Output Container -->
+            <div class="avl-traversal-strip">
+              <div class="avl-trav-buttons">
+                <span class="avl-ctrl-label">Traversals:</span>
+                <button class="avl-btn avl-btn-xs" data-trav="inorder">Inorder</button>
+                <button class="avl-btn avl-btn-xs" data-trav="preorder">Preorder</button>
+                <button class="avl-btn avl-btn-xs" data-trav="postorder">Postorder</button>
+                <button class="avl-btn avl-btn-xs" data-trav="levelorder">Level-Order</button>
+                <button id="btn-trav-compare" class="avl-btn avl-btn-xs">Compare All 4</button>
+                <button id="btn-copy-trav" class="avl-btn avl-btn-xs">Copy Output</button>
+              </div>
+              <div id="traversal-output-container" class="avl-trav-output"></div>
+              <div id="levelorder-queue-container" class="avl-queue-box" style="display:none"></div>
+            </div>
+          </div>
+
+          <!-- Real-Time AVL Analytics Dashboard -->
+          <div class="avl-analytics-card glass-card">
+            <div class="avl-analytics-header">
+              <h3>Real-Time AVL Analytics &amp; Validation Dashboard</h3>
+              <div id="validation-checklist-inline" class="avl-val-inline"></div>
+            </div>
+            <div id="analytics-grid" class="avl-analytics-grid"></div>
+          </div>
+        </div>
+
+        <!-- Right Inspector Column: C Code, Stack, Memory, Queries -->
+        <aside class="avl-inspector-column glass-card">
+          <div class="avl-side-tabs" role="tablist">
+            <button class="avl-side-tab active" data-sidetab="code">C Code</button>
+            <button class="avl-side-tab" data-sidetab="stack">Recursion &amp; Log</button>
+            <button class="avl-side-tab" data-sidetab="memory">Memory &amp; Ptr</button>
+            <button class="avl-side-tab" data-sidetab="queries">Node &amp; Queries</button>
+          </div>
+
+          <!-- Side Tab 1: Live C Code -->
+          <div id="sidetab-code" class="avl-side-pane active">
+            <div class="avl-code-toolbar">
+              <select id="select-c-fn" class="avl-select-xs" aria-label="Select C Function">
+                <option value="insertNode">insertNode()</option>
+                <option value="deleteNode">deleteNode()</option>
+                <option value="rightRotate">rightRotate()</option>
+                <option value="leftRotate">leftRotate()</option>
+                <option value="searchRecursive">searchRecursive()</option>
+                <option value="searchIterative">searchIterative()</option>
+                <option value="inorder">inorder()</option>
+                <option value="preorder">preorder()</option>
+                <option value="postorder">postorder()</option>
+                <option value="levelorder">levelOrder()</option>
+                <option value="nodeStruct">struct Node &amp; utils</option>
+              </select>
+              <button id="btn-toggle-pseudo" class="avl-btn avl-btn-xs">Pseudocode</button>
+              <button id="btn-copy-code" class="avl-btn avl-btn-xs">Copy</button>
+            </div>
+            <div id="c-vars-tracker" class="avl-vars-bar"></div>
+            <div id="c-code-container" class="avl-code-box"></div>
+            <div id="pseudocode-container" class="avl-pseudo-box" style="display:none"></div>
+            <div id="c-complexity-note" class="avl-mono-sm avl-muted"></div>
+          </div>
+
+          <!-- Side Tab 2: Recursion Stack & Operation History -->
+          <div id="sidetab-stack" class="avl-side-pane">
+            <div id="recursion-stack-section">
+              <h4>Synchronized Recursion Call Stack</h4>
+              <div id="recursion-stack-list" class="avl-stack-list"></div>
+            </div>
+            <div class="avl-history-section">
+              <h4>Operation History</h4>
+              <ul id="operation-history-list" class="avl-history-list"></ul>
+            </div>
+          </div>
+
+          <!-- Side Tab 3: Simulated Memory & Pointer Inspector -->
+          <div id="sidetab-memory" class="avl-side-pane">
+            <div id="memory-panel-content">
+              <div class="avl-memory-note">
+                <strong>Simulated C Heap Layout (64-bit LP64/LLP64)</strong>
+                <p>Addresses (e.g. <code>0x1020</code>) are <em>simulated</em>. Assumed <code>struct Node</code> size: <strong>24 bytes</strong> (<code>4B data + 4B height + 8B left* + 8B right*</code>, naturally 8-byte aligned; malloc allocator header excluded).</p>
+              </div>
+              <div id="memory-event-banner" class="avl-mem-event">No memory event yet.</div>
+              <div id="memory-blocks-grid" class="avl-mem-grid"></div>
+            </div>
+          </div>
+
+          <!-- Side Tab 4: Essential Queries & Node Inspector -->
+          <div id="sidetab-queries" class="avl-side-pane">
+            <div class="avl-query-box">
+              <h4>Selected Node Inspector</h4>
+              <div id="selected-node-card" class="avl-selected-card">Click any node on the canvas to inspect its height, depth, BF, parent, children, successor, and predecessor.</div>
+            </div>
+            <div class="avl-query-box">
+              <h4>Tree Algorithms &amp; Queries</h4>
+              <div class="avl-query-row">
+                <button class="avl-btn avl-btn-xs" id="q-min">Min Element</button>
+                <button class="avl-btn avl-btn-xs" id="q-max">Max Element</button>
+                <button class="avl-btn avl-btn-xs" id="q-validate">Run Full Validator</button>
+              </div>
+              <div class="avl-query-row">
+                <input id="q-val-a" type="number" class="avl-input-xs" placeholder="Key A" value="20">
+                <button class="avl-btn avl-btn-xs" id="q-depth">Depth</button>
+                <button class="avl-btn avl-btn-xs" id="q-succ">Successor</button>
+                <button class="avl-btn avl-btn-xs" id="q-pred">Predecessor</button>
+              </div>
+              <div class="avl-query-row">
+                <input id="q-k" type="number" class="avl-input-xs" placeholder="k" value="3" min="1">
+                <button class="avl-btn avl-btn-xs" id="q-kth-small">Kth Smallest</button>
+                <button class="avl-btn avl-btn-xs" id="q-kth-large">Kth Largest</button>
+              </div>
+              <div class="avl-query-row">
+                <input id="q-lca-a" type="number" class="avl-input-xs" placeholder="A" value="10">
+                <input id="q-lca-b" type="number" class="avl-input-xs" placeholder="B" value="30">
+                <button class="avl-btn avl-btn-xs" id="q-lca">LCA(A, B)</button>
+                <button class="avl-btn avl-btn-xs" id="q-range">Range [A, B]</button>
+              </div>
+              <div id="query-result-box" class="avl-query-result">Query results appear here.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ROTATION STUDIO ==================== -->
+    <section id="tab-studio" class="avl-tab-panel">
+      <div id="rotation-studio-root" class="avl-panel-shell glass-card"></div>
+    </section>
+
+    <!-- ==================== TAB 3: BALANCE FACTOR LAB ==================== -->
+    <section id="tab-lab" class="avl-tab-panel">
+      <div id="balance-lab-root" class="avl-panel-shell glass-card"></div>
+    </section>
+
+    <!-- ==================== TAB 4: BST VS AVL COMPARISON ==================== -->
+    <section id="tab-compare" class="avl-tab-panel">
+      <div id="comparison-root" class="avl-panel-shell glass-card"></div>
+    </section>
+
+    <!-- ==================== TAB 5: ROTATION SIMULATOR ==================== -->
+    <section id="tab-simulator" class="avl-tab-panel">
+      <div id="simulator-root" class="avl-panel-shell glass-card"></div>
+    </section>
+
+    <!-- ==================== TAB 6: CHALLENGE ARENA ==================== -->
+    <section id="tab-challenge" class="avl-tab-panel">
+      <div id="challenge-root" class="avl-panel-shell glass-card"></div>
+    </section>
+
+    <!-- ==================== TAB 7: FUNDAMENTALS & COMPLEXITY ==================== -->
+    <section id="tab-learn" class="avl-tab-panel">
+      <div class="avl-panel-shell glass-card">
+        <div id="learning-fundamentals-root"></div>
+        <hr class="avl-divider">
+        <div id="complexity-dashboard-root"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- JSON Import/Export Modal -->
+  <div id="json-modal" class="avl-modal" role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
+    <div class="avl-modal-card glass-card">
+      <div class="avl-modal-head">
+        <h3 id="json-modal-title">Import / Export AVL Tree JSON</h3>
+        <button id="json-modal-close" class="avl-icon-btn" aria-label="Close">×</button>
+      </div>
+      <p class="avl-muted">Paste an AVL JSON object (validated for BST ordering, edge-based heights, and |BF| ≤ 1) or an integer array like <code>[40, 20, 60]</code>, or choose a <code>.json</code> file.</p>
+      <textarea id="json-textarea" class="avl-textarea" rows="12" spellcheck="false"></textarea>
+      <div id="json-modal-error" class="avl-feedback-box err" style="display:none"></div>
+      <div class="avl-modal-actions">
+        <button id="json-choose-file" class="avl-btn">Load .json File</button>
+        <button id="json-download-file" class="avl-btn">Download .json</button>
+        <button id="json-apply-import" class="avl-btn avl-btn-primary">Validate &amp; Import</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Presentation Mode Full-Screen Overlay -->
+  <div id="presentation-overlay" class="avl-pres-overlay" role="dialog" aria-modal="true" aria-label="College Presentation Mode"></div>
+</body>
+</html>

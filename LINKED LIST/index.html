@@ -1,2 +1,420 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linked List</title><link rel="stylesheet" href="../visualizer-assets/style.css"><main><header><a href="../index.html">← All modules</a><h1>Linked List</h1><p>Compare the four linked list types and their pointer relationships.</p></header><section><h2>Interactive playground</h2><label>Type <select id="type"><option>Singly</option><option>Doubly</option><option>Circular singly</option><option>Circular doubly</option></select></label><label>Value <input id="v" type="number" value="40"></label><label>Index <input id="i" type="number" value="1" min="0"></label><div id="ops"></div><p id="msg" role="status"></p><div id="view"></div></section><section><h2>How it works</h2><p>Singly: next pointer only. Doubly: next and previous. Circular: tail points back to head; in circular doubly, head.prev also points to tail. The diagram models links using an array. Searching and locating an index take O(n); insertion at a known suitable node takes O(1).</p><pre>new.next = current.next
-current.next = new</pre></section></main><script>const $=id=>document.getElementById(id);const msg=s=>$("msg").textContent=s;let a=[10,20,30],timer;function draw(k=-1){let t=$('type').value.toLowerCase(),d=t.includes('doubly'),c=t.includes('circular');$('view').innerHTML=a.length?'HEAD → '+a.map((v,i)=>`<span class="node ${i===k?'hit':''}">${v}<br><small>${d?'prev | ':''}next</small></span>`).join(d?' ⇄ ':' → ')+(c?' ↩ HEAD':' → NULL')+(d?`<p>Head.prev = ${c?'tail':'NULL'}</p>`:''):'HEAD = NULL'}function act(op){clearInterval(timer);let v=Number($('v').value),i=Number($('i').value),k=-1;if(['Front','End','Insert','Search'].includes(op)&&(!$('v').value||!Number.isSafeInteger(v)))return msg('Enter an integer');if(op==='Front'||op==='End'||op==='Insert'){i=op==='Front'?0:op==='End'?a.length:i;if(!Number.isInteger(i)||i<0||i>a.length||a.length>=30)return msg('Invalid index or list full');a.splice(i,0,v);k=i;msg('Inserted '+v+' at '+i+'; reconnect neighboring pointers.')}if(op==='Delete'){if(!Number.isInteger(i)||i<0||i>=a.length)return msg('Invalid index');msg('Removed '+a.splice(i,1)[0]+'; bypass removed node.')}if(op==='Search'){k=a.indexOf(v);msg(k<0?'Not found':'Found at index '+k)}if(op==='Reset'){a=[10,20,30];msg('Sample restored')}if(op==='Traverse'){let j=0;if(!a.length)return msg('Empty list');timer=setInterval(()=>{if(j===a.length){clearInterval(timer);msg('Traversal complete: '+a.join(' → '));draw();return}msg('Visit '+a[j]);draw(j++)},600);return}draw(k)}for(let op of ['Front','End','Insert','Delete','Search','Traverse','Reset']){let b=document.createElement('button');b.textContent=op;b.onclick=()=>act(op);$('ops').append(b)}$('type').onchange=()=>{clearInterval(timer);draw()};draw();</script></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linked List Visualizer — Interactive DSA Learning Platform</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script defer src="js/linked-list-engine.js"></script>
+  <script defer src="js/singly-linked-list.js"></script>
+  <script defer src="js/doubly-linked-list.js"></script>
+  <script defer src="js/circular-singly-linked-list.js"></script>
+  <script defer src="js/circular-doubly-linked-list.js"></script>
+  <script defer src="js/list-algorithms.js"></script>
+  <script defer src="js/list-renderer.js"></script>
+  <script defer src="js/animation-controller.js"></script>
+  <script defer src="js/memory-visualizer.js"></script>
+  <script defer src="js/c-code.js"></script>
+  <script defer src="js/reversal-studio.js"></script>
+  <script defer src="js/cycle-detection.js"></script>
+  <script defer src="js/sorting-merge-lab.js"></script>
+  <script defer src="js/polynomial-engine.js"></script>
+  <script defer src="js/comparison-studio.js"></script>
+  <script defer src="js/modes.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body class="llv-root">
+  <header class="llv-topbar">
+    <div class="llv-brand">
+      <div class="llv-logo">⛓</div>
+      <div>
+        <h1>Linked List Visualizer</h1>
+        <p>Interactive 3D Pointer, Heap Memory &amp; C Execution Platform</p>
+      </div>
+    </div>
+    <div class="llv-topbar-actions">
+      <button type="button" id="llv-btn-theme" class="llv-btn llv-btn-secondary llv-btn-xs" title="Toggle Light / Dark Theme">🌙 Dark Mode</button>
+      <button type="button" class="llv-btn llv-btn-primary llv-btn-xs" data-nav-tab="presentation">🎓 Presentation Mode (20 Slides)</button>
+    </div>
+  </header>
+
+  <nav class="llv-main-nav" aria-label="Primary Visualizer Modules">
+    <button type="button" class="llv-nav-btn is-active" data-nav-tab="playground">Playgrounds (SLL/DLL/CSLL/CDLL)</button>
+    <button type="button" class="llv-nav-btn" data-nav-tab="comparison">4-Way Comparison</button>
+    <button type="button" class="llv-nav-btn" data-nav-tab="reversal">Reversal Studio</button>
+    <button type="button" class="llv-nav-btn" data-nav-tab="cycle">Fast/Slow &amp; Floyd's Cycle</button>
+    <button type="button" class="llv-nav-btn" data-nav-tab="sorting">Sorting Studio</button>
+    <button type="button" class="llv-nav-btn" data-nav-tab="merge">Merge &amp; Concat</button>
+    <button type="button" class="llv-nav-btn" data-nav-tab="polynomial">Polynomial Lab</button>
+    <button type="button" class="llv-nav-btn" data-nav-tab="array-vs">Array vs Linked List</button>
+    <button type="button" class="llv-nav-btn" data-nav-tab="complexity">Complexity &amp; Charts</button>
+    <button type="button" class="llv-nav-btn" data-nav-tab="learning">Learning Hub</button>
+    <button type="button" class="llv-nav-btn" data-nav-tab="challenge">Challenge Arena</button>
+    <button type="button" class="llv-nav-btn" data-nav-tab="presentation">Presentation (20)</button>
+  </nav>
+
+  <div id="llv-toast" class="llv-toast" role="status" aria-live="polite"></div>
+
+  <main class="llv-main-wrap">
+    <!-- ==================== 1. MAIN PLAYGROUND ==================== -->
+    <section id="llv-view-playground" class="llv-view-section is-active">
+      <div class="llv-type-switcher" role="tablist" aria-label="Linked List Type Switcher">
+        <button type="button" class="llv-type-btn is-active" data-list-type="SLL">Singly Linked List (SLL)</button>
+        <button type="button" class="llv-type-btn" data-list-type="DLL">Doubly Linked List (DLL)</button>
+        <button type="button" class="llv-type-btn" data-list-type="CSLL">Circular Singly (CSLL)</button>
+        <button type="button" class="llv-type-btn" data-list-type="CDLL">Circular Doubly (CDLL)</button>
+        <span class="llv-indexing-note">Indexing: <strong>1-based</strong> positions</span>
+      </div>
+
+      <div class="llv-playground-grid">
+        <!-- Left Operations Column -->
+        <aside class="llv-sidebar-left">
+          <div class="llv-panel-card">
+            <h3>Create &amp; Load List</h3>
+            <div class="llv-field-group">
+              <label for="llv-input-bulk">Comma-separated integers</label>
+              <input id="llv-input-bulk" class="llv-input" value="10, 20, 30" placeholder="e.g. 10, -5, 0, 20" />
+            </div>
+            <div class="llv-btn-row">
+              <button type="button" id="llv-btn-create-bulk" class="llv-btn llv-btn-primary llv-btn-xs llv-mut-btn">Load Values</button>
+              <button type="button" id="llv-btn-create-empty" class="llv-btn llv-btn-secondary llv-btn-xs llv-mut-btn">Empty List</button>
+              <button type="button" id="llv-btn-reset-list" class="llv-btn llv-btn-secondary llv-btn-xs llv-mut-btn">Reset</button>
+              <button type="button" id="llv-btn-clear" class="llv-btn llv-btn-danger llv-btn-xs llv-mut-btn">Destroy (free)</button>
+            </div>
+
+            <div class="llv-field-group llv-mt-sm">
+              <label for="llv-example-select">Predefined Examples</label>
+              <select id="llv-example-select" class="llv-input">
+                <option value="">-- Choose an Example --</option>
+                <option value="empty">Empty List</option>
+                <option value="single">Single-Node List (42)</option>
+                <option value="multiple">Multiple-Node List (10..50)</option>
+                <option value="sorted">Sorted List (-5, 0, 12, 24, 38, 65)</option>
+                <option value="reverseSorted">Reverse-Sorted List</option>
+                <option value="duplicates">List with Duplicates</option>
+                <option value="palindrome">Palindrome List</option>
+                <option value="circularDemo">Circular Ring Demo</option>
+              </select>
+            </div>
+
+            <div class="llv-rand-row llv-mt-sm">
+              <div><label>Count</label><input id="llv-rand-count" class="llv-input llv-input-xs" type="number" min="1" max="20" value="6" /></div>
+              <div><label>Min</label><input id="llv-rand-min" class="llv-input llv-input-xs" type="number" value="-15" /></div>
+              <div><label>Max</label><input id="llv-rand-max" class="llv-input llv-input-xs" type="number" value="95" /></div>
+              <button type="button" id="llv-btn-generate-rand" class="llv-btn llv-btn-secondary llv-btn-xs llv-mut-btn">Random</button>
+            </div>
+          </div>
+
+          <div class="llv-panel-card">
+            <h3>Node Operations (1-Based Positions)</h3>
+            <div class="llv-op-inputs">
+              <div><label for="llv-input-val">Value</label><input id="llv-input-val" class="llv-input llv-input-sm" type="number" value="25" /></div>
+              <div><label for="llv-input-pos">Pos</label><input id="llv-input-pos" class="llv-input llv-input-sm" type="number" min="1" value="2" /></div>
+              <div><label for="llv-input-target">Target Val</label><input id="llv-input-target" class="llv-input llv-input-sm" type="number" value="20" /></div>
+            </div>
+
+            <div class="llv-op-section">
+              <span class="llv-op-cat">Insertion</span>
+              <div class="llv-btn-grid">
+                <button type="button" id="llv-op-ins-beg" class="llv-btn llv-btn-primary llv-btn-xs llv-mut-btn">Insert Begin</button>
+                <button type="button" id="llv-op-ins-end" class="llv-btn llv-btn-primary llv-btn-xs llv-mut-btn">Insert End</button>
+                <button type="button" id="llv-op-ins-pos" class="llv-btn llv-btn-secondary llv-btn-xs llv-mut-btn">Insert @ Pos</button>
+                <button type="button" id="llv-op-ins-before" class="llv-btn llv-btn-secondary llv-btn-xs llv-mut-btn">Insert Before Val</button>
+                <button type="button" id="llv-op-ins-after" class="llv-btn llv-btn-secondary llv-btn-xs llv-mut-btn">Insert After Val</button>
+              </div>
+            </div>
+
+            <div class="llv-op-section">
+              <span class="llv-op-cat">Deletion &amp; Update</span>
+              <div class="llv-btn-grid">
+                <button type="button" id="llv-op-del-beg" class="llv-btn llv-btn-danger llv-btn-xs llv-mut-btn">Delete Begin</button>
+                <button type="button" id="llv-op-del-end" class="llv-btn llv-btn-danger llv-btn-xs llv-mut-btn">Delete End</button>
+                <button type="button" id="llv-op-del-pos" class="llv-btn llv-btn-danger llv-btn-xs llv-mut-btn">Delete @ Pos</button>
+                <button type="button" id="llv-op-del-val" class="llv-btn llv-btn-danger llv-btn-xs llv-mut-btn">Delete Value</button>
+                <button type="button" id="llv-op-update-pos" class="llv-btn llv-btn-secondary llv-btn-xs llv-mut-btn">Update @ Pos</button>
+              </div>
+              <label class="llv-check-inline"><input type="checkbox" id="llv-del-all-check" /> Delete all matching occurrences</label>
+            </div>
+
+            <div class="llv-op-section">
+              <span class="llv-op-cat">Search, Traverse &amp; Algorithms</span>
+              <div class="llv-btn-grid">
+                <button type="button" id="llv-op-search-val" class="llv-btn llv-btn-secondary llv-btn-xs">Search Value</button>
+                <button type="button" id="llv-op-search-pos" class="llv-btn llv-btn-secondary llv-btn-xs">Access Pos</button>
+                <button type="button" id="llv-op-trav-fwd" class="llv-btn llv-btn-secondary llv-btn-xs">Traverse Fwd</button>
+                <button type="button" id="llv-op-trav-bwd" class="llv-btn llv-btn-secondary llv-btn-xs" data-requires="prev">Traverse Bwd</button>
+                <button type="button" id="llv-op-search-bwd" class="llv-btn llv-btn-secondary llv-btn-xs" data-requires="prev">Search Bwd</button>
+                <button type="button" id="llv-op-min" class="llv-btn llv-btn-secondary llv-btn-xs">Find Min</button>
+                <button type="button" id="llv-op-max" class="llv-btn llv-btn-secondary llv-btn-xs">Find Max</button>
+                <button type="button" id="llv-op-mid" class="llv-btn llv-btn-secondary llv-btn-xs" data-requires="linear">Middle Node</button>
+                <button type="button" id="llv-op-rev-iter" class="llv-btn llv-btn-secondary llv-btn-xs llv-mut-btn">Reverse (Iter)</button>
+                <button type="button" id="llv-op-rev-rec" class="llv-btn llv-btn-secondary llv-btn-xs llv-mut-btn" data-requires="sll">Reverse (Rec)</button>
+                <button type="button" id="llv-op-rotate" class="llv-btn llv-btn-secondary llv-btn-xs llv-mut-btn" data-requires="circular">Rotate Ring (+1)</button>
+                <button type="button" id="llv-op-dedup" class="llv-btn llv-btn-secondary llv-btn-xs llv-mut-btn">Remove Dups</button>
+                <button type="button" id="llv-op-sort-merge" class="llv-btn llv-btn-secondary llv-btn-xs llv-mut-btn">Merge Sort</button>
+              </div>
+            </div>
+
+            <div class="llv-btn-row llv-mt-sm">
+              <button type="button" id="llv-btn-undo" class="llv-btn llv-btn-xs">↶ Undo</button>
+              <button type="button" id="llv-btn-redo" class="llv-btn llv-btn-xs">↷ Redo</button>
+              <button type="button" id="llv-btn-export-json" class="llv-btn llv-btn-xs">Export JSON</button>
+              <button type="button" id="llv-btn-import-json" class="llv-btn llv-btn-xs">Import JSON</button>
+              <input type="file" id="llv-import-json-file" accept=".json,application/json" style="display:none" />
+            </div>
+          </div>
+
+          <div class="llv-panel-card">
+            <h3>Operation History</h3>
+            <ul id="llv-history-list" class="llv-history-list"></ul>
+          </div>
+        </aside>
+
+        <!-- Center Stage Column -->
+        <section class="llv-center-stage">
+          <div id="llv-stage-card" class="llv-panel-card llv-stage-card">
+            <div class="llv-stage-toolbar">
+              <div class="llv-btn-row">
+                <button type="button" id="llv-btn-zoom-in" class="llv-btn llv-btn-xs">Zoom +</button>
+                <button type="button" id="llv-btn-zoom-out" class="llv-btn llv-btn-xs">Zoom −</button>
+                <button type="button" id="llv-btn-fit" class="llv-btn llv-btn-xs">Fit Screen</button>
+                <button type="button" id="llv-btn-reset-view" class="llv-btn llv-btn-xs">Reset View</button>
+                <button type="button" id="llv-btn-layout-toggle" class="llv-btn llv-btn-xs" style="display:none">Layout: Horizontal</button>
+                <button type="button" id="llv-btn-fullscreen" class="llv-btn llv-btn-xs">⛶ Fullscreen</button>
+              </div>
+              <div class="llv-btn-row">
+                <button type="button" id="llv-btn-export-png" class="llv-btn llv-btn-xs">PNG</button>
+                <button type="button" id="llv-btn-export-svg" class="llv-btn llv-btn-xs">SVG</button>
+                <span id="llv-validation-badge" class="llv-val-badge is-valid">✓ Structure Valid</span>
+              </div>
+            </div>
+
+            <div class="llv-toggles-strip">
+              <label><input type="checkbox" id="llv-toggle-3d" checked /> 3D Nodes</label>
+              <label><input type="checkbox" id="llv-toggle-addr" checked /> Addresses</label>
+              <label><input type="checkbox" id="llv-toggle-ptrs" checked /> Pointer Values</label>
+              <label><input type="checkbox" id="llv-toggle-pos" checked /> Positions</label>
+              <label><input type="checkbox" id="llv-toggle-mem-panel" checked /> Heap Memory</label>
+              <label><input type="checkbox" id="llv-toggle-stack-panel" checked /> Recursion Stack</label>
+            </div>
+
+            <div id="llv-main-stage" class="llv-stage-canvas"></div>
+
+            <!-- Legend -->
+            <div id="llv-legend-box" class="llv-legend-strip">
+              <span class="llv-leg-item"><i class="dot-blue"></i>Normal</span>
+              <span class="llv-leg-item"><i class="dot-yellow"></i>Examined</span>
+              <span class="llv-leg-item"><i class="dot-green"></i>Inserted / Found</span>
+              <span class="llv-leg-item"><i class="dot-red"></i>Deleted / Cycle Error</span>
+              <span class="llv-leg-item"><i class="dot-purple"></i>Temp Ptr (dashed)</span>
+              <span class="llv-leg-item"><i class="dot-cyan"></i>Slow / Traversal</span>
+              <span class="llv-leg-item"><i class="dot-orange"></i>Fast / Compared</span>
+              <span class="llv-leg-item"><i class="dot-grey"></i>Freed</span>
+            </div>
+
+            <div id="llv-selected-node-bar" class="llv-selected-node-bar">
+              <span>Click any node block above to inspect or edit its value directly.</span>
+            </div>
+
+            <!-- Step-by-step Playback Controls -->
+            <div class="llv-playback-bar">
+              <button type="button" id="llv-btn-prev" class="llv-btn llv-btn-xs">⏮ Prev Step</button>
+              <button type="button" id="llv-btn-play" class="llv-btn llv-btn-primary llv-btn-xs">▶ Play</button>
+              <button type="button" id="llv-btn-next" class="llv-btn llv-btn-xs">Next Step ⏭</button>
+              <button type="button" id="llv-btn-restart" class="llv-btn llv-btn-xs">↺ Restart</button>
+              <button type="button" id="llv-btn-finish" class="llv-btn llv-btn-xs">⏭ Finish</button>
+              <button type="button" id="llv-btn-anim-reset" class="llv-btn llv-btn-xs">Reset</button>
+              <select id="llv-speed-select" class="llv-input llv-input-xs" title="Animation Speed">
+                <option value="0.25">0.25x</option>
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2x</option>
+                <option value="3">3x</option>
+              </select>
+              <input type="range" id="llv-timeline-scrubber" min="0" max="0" value="0" class="llv-scrubber" aria-label="Animation Timeline" />
+              <span id="llv-step-counter" class="llv-step-pill">Step 1 / 1</span>
+            </div>
+
+            <div id="llv-status-banner" class="llv-status-banner">Ready.</div>
+            <div id="llv-expression-banner" class="llv-expression-banner"></div>
+
+            <div class="llv-output-bar">
+              <div><strong>Sequence / Output:</strong> <code id="llv-traversal-output">10 → 20 → 30</code></div>
+              <button type="button" id="llv-btn-copy-output" class="llv-btn llv-btn-xs">Copy Output</button>
+            </div>
+          </div>
+
+          <div class="llv-bottom-panels">
+            <div class="llv-panel-card">
+              <h3>Simulated Heap Memory (malloc / free)</h3>
+              <div id="llv-memory-panel"></div>
+            </div>
+            <div class="llv-panel-card">
+              <h3>Recursion Call Stack</h3>
+              <div id="llv-stack-panel"></div>
+            </div>
+          </div>
+
+          <div id="llv-type-info-card" class="llv-panel-card"></div>
+        </section>
+
+        <!-- Right Code & Analytics Column -->
+        <aside class="llv-sidebar-right">
+          <div class="llv-panel-card">
+            <h3>Live Synchronized C Code</h3>
+            <div id="llv-code-panel"></div>
+          </div>
+
+          <div class="llv-panel-card">
+            <h3>Real-Time Analytics Dashboard</h3>
+            <div id="llv-analytics-panel"></div>
+          </div>
+
+          <div class="llv-panel-card">
+            <h3>Downloadable Compilable C Programs</h3>
+            <div id="llv-c-downloads" class="llv-btn-row"></div>
+          </div>
+
+          <div class="llv-panel-card">
+            <h3>Keyboard Shortcuts</h3>
+            <div class="llv-shortcuts-list">
+              <span><code>Space</code> Play / Pause</span>
+              <span><code>←</code> / <code>→</code> Prev / Next Step</span>
+              <span><code>Ctrl+Z</code> / <code>Ctrl+Y</code> Undo / Redo</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 4-WAY COMPARISON ==================== -->
+    <section id="llv-view-comparison" class="llv-view-section">
+      <div class="llv-panel-card">
+        <h2>Four-Way Linked List Comparison Studio</h2>
+        <div id="llv-cmp-controls"></div>
+      </div>
+      <div id="llv-cmp-grid" class="llv-cmp-grid llv-mt-md"></div>
+    </section>
+
+    <!-- ==================== 3. REVERSAL STUDIO ==================== -->
+    <section id="llv-view-reversal" class="llv-view-section">
+      <div class="llv-panel-card">
+        <h2>Linked List Reversal Studio (Iterative 3-Pointer &amp; Recursive Stack)</h2>
+        <div id="llv-rev-controls"></div>
+      </div>
+      <div class="llv-studio-split llv-mt-md">
+        <div class="llv-panel-card">
+          <div id="llv-rev-stage" class="llv-stage-canvas"></div>
+          <div id="llv-rev-status" class="llv-status-banner llv-mt-sm"></div>
+        </div>
+        <div class="llv-studio-side">
+          <div class="llv-panel-card"><div id="llv-rev-code"></div></div>
+          <div class="llv-panel-card llv-mt-sm"><h3>Recursion Stack</h3><div id="llv-rev-stack"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. FAST & SLOW + FLOYD'S CYCLE ==================== -->
+    <section id="llv-view-cycle" class="llv-view-section">
+      <div class="llv-panel-card">
+        <h2>Fast &amp; Slow Pointer Laboratory + Floyd's Cycle Detection Studio</h2>
+        <div id="llv-fs-controls"></div>
+      </div>
+      <div class="llv-studio-split llv-mt-md">
+        <div class="llv-panel-card">
+          <div id="llv-fs-stage" class="llv-stage-canvas"></div>
+          <div id="llv-fs-status" class="llv-status-banner llv-mt-sm"></div>
+        </div>
+        <div class="llv-studio-side">
+          <div class="llv-panel-card"><div id="llv-fs-code"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. SORTING STUDIO ==================== -->
+    <section id="llv-view-sorting" class="llv-view-section">
+      <div class="llv-panel-card">
+        <h2>Linked List Sorting Studio (Bubble vs Insertion Relinking vs Merge Sort)</h2>
+        <div id="llv-sort-controls"></div>
+      </div>
+      <div class="llv-studio-split llv-mt-md">
+        <div class="llv-panel-card">
+          <div id="llv-sort-stage" class="llv-stage-canvas"></div>
+          <div id="llv-sort-status" class="llv-status-banner llv-mt-sm"></div>
+        </div>
+        <div class="llv-studio-side">
+          <div class="llv-panel-card"><div id="llv-sort-code"></div></div>
+          <div class="llv-panel-card llv-mt-sm"><h3>Merge Sort Recursion Stack</h3><div id="llv-sort-stack"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. MERGE & CONCAT STUDIO ==================== -->
+    <section id="llv-view-merge" class="llv-view-section">
+      <div class="llv-panel-card">
+        <h2>Merge, Split &amp; Concatenation Studio (List A &amp; List B)</h2>
+        <div id="llv-mg-controls"></div>
+      </div>
+      <div class="llv-two-col-wide llv-mt-md">
+        <div class="llv-panel-card"><h3>Linked List A</h3><div id="llv-mg-stage-a" class="llv-stage-sm"></div></div>
+        <div class="llv-panel-card"><h3>Linked List B</h3><div id="llv-mg-stage-b" class="llv-stage-sm"></div></div>
+      </div>
+      <div class="llv-panel-card llv-mt-md">
+        <h3>Result Linked List</h3>
+        <div id="llv-mg-stage-res" class="llv-stage-canvas"></div>
+        <div id="llv-mg-status" class="llv-status-banner llv-mt-sm"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. POLYNOMIAL LAB ==================== -->
+    <section id="llv-view-polynomial" class="llv-view-section">
+      <div class="llv-panel-card">
+        <h2>Polynomial Representation &amp; Operations Laboratory</h2>
+        <div id="llv-poly-controls"></div>
+      </div>
+      <div class="llv-studio-split llv-mt-md">
+        <div class="llv-panel-card">
+          <div id="llv-poly-visual"></div>
+          <div id="llv-poly-status" class="llv-status-banner llv-mt-sm"></div>
+        </div>
+        <div class="llv-studio-side">
+          <div class="llv-panel-card"><div id="llv-poly-code"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. ARRAY VS LINKED LIST ==================== -->
+    <section id="llv-view-array-vs" class="llv-view-section">
+      <div class="llv-panel-card">
+        <h2>Array vs Linked List Laboratory</h2>
+        <div id="llv-av-controls"></div>
+      </div>
+      <div class="llv-panel-card llv-mt-md">
+        <div id="llv-av-visual"></div>
+        <div id="llv-av-status" class="llv-status-banner llv-mt-sm"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. COMPLEXITY & CHARTS ==================== -->
+    <section id="llv-view-complexity" class="llv-view-section">
+      <div id="llv-complexity-root"></div>
+    </section>
+
+    <!-- ==================== 10. LEARNING HUB ==================== -->
+    <section id="llv-view-learning" class="llv-view-section">
+      <div id="llv-learning-root"></div>
+    </section>
+
+    <!-- ==================== 11. CHALLENGE ARENA ==================== -->
+    <section id="llv-view-challenge" class="llv-view-section">
+      <div id="llv-challenge-root"></div>
+    </section>
+
+    <!-- ==================== 12. PRESENTATION MODE ==================== -->
+    <section id="llv-view-presentation" class="llv-view-section">
+      <div id="llv-presentation-root"></div>
+    </section>
+  </main>
+</body>
+</html>
