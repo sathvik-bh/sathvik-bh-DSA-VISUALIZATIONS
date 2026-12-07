@@ -148,7 +148,7 @@
     var stats = NS.getStats ? NS.getStats() : {
       totalModules: MODULES.length,
       totalCategories: 5,
-      deployedModules: 6,
+      deployedModules: 9,
       frontendOnlyPercent: 100
     };
 
@@ -308,7 +308,9 @@
           '<div class="viz-preview-box">' + previewHtml + '</div>' +
           '<div class="viz-ops" aria-label="Supported operations">' + opsHtml + '</div>' +
           '<div class="viz-card-footer">' +
-            '<a href="' + escapeHtml(mod.url) + '" target="_blank" rel="noopener noreferrer" class="btn btn-primary viz-launch-btn">' +
+            '<a href="' + escapeHtml(mod.url) + '"' +
+              (mod.fallbackUrl ? ' data-fallback-url="' + escapeHtml(mod.fallbackUrl) + '"' : '') +
+              ' target="_blank" rel="noopener noreferrer" class="btn btn-primary viz-launch-btn">' +
               'Launch Visualizer <span aria-hidden="true">↗</span>' +
             '</a>' +
           '</div>' +
@@ -401,7 +403,7 @@
     var stats = NS.getStats ? NS.getStats() : {
       totalModules: MODULES.length,
       totalCategories: 5,
-      deployedModules: 6,
+      deployedModules: 9,
       frontendOnlyPercent: 100
     };
 
@@ -413,7 +415,7 @@
         singleCol: true,
         grid: [
           { title: stats.totalModules + ' Interactive Modules', text: 'Linear structures, matrices, trees, traversals, and recursion.' },
-          { title: stats.deployedModules + ' Live Deployments + 3 Local', text: 'Netlify-hosted studios plus standalone local visualizers.' },
+          { title: stats.deployedModules + ' Live Netlify Deployments', text: 'All studios independently deployed and accessible online.' },
           { title: '100% Frontend Architecture', text: 'Pure Vanilla HTML, CSS, and JavaScript — zero backend required.' }
         ]
       },
@@ -453,6 +455,7 @@
         desc: mod.description,
         moduleId: mod.id,
         url: mod.url,
+        fallbackUrl: mod.fallbackUrl || '',
         points: [
           'Operations: ' + (mod.operations || []).join(', '),
           'Complexity: ' + mod.complexityNote
@@ -520,7 +523,9 @@
               '<h2 class="pres-slide-title">' + escapeHtml(slide.title) + '</h2>' +
               '<p class="pres-slide-desc">' + escapeHtml(slide.desc) + '</p>' +
               '<ul class="pres-points">' + ptsHtml + '</ul>' +
-              '<a href="' + escapeHtml(slide.url) + '" target="_blank" rel="noopener noreferrer" class="btn btn-primary">' +
+              '<a href="' + escapeHtml(slide.url) + '"' +
+                (slide.fallbackUrl ? ' data-fallback-url="' + escapeHtml(slide.fallbackUrl) + '"' : '') +
+                ' target="_blank" rel="noopener noreferrer" class="btn btn-primary">' +
                 'Launch ' + escapeHtml(slide.title) + ' Visualizer <span aria-hidden="true">↗</span>' +
               '</a>' +
             '</div>' +

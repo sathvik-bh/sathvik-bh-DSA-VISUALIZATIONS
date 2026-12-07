@@ -8,19 +8,19 @@
 
 ## Live Visualization Links
 
-Six visualization studios are independently deployed on Netlify, and three additional modules are included as runnable local web applications in this repository:
+All nine visualization modules are independently deployed live on Netlify, with standalone local source folders also preserved in this repository as fallback references:
 
-| # | Module | Category | Access |
-|---|---|---|---|
-| 1 | **Linked List Visualizer** | Linear Data Structures | [Launch Live Visualizer](https://linkedlist044.netlify.app) |
-| 2 | **Sparse Matrix Visualizer** | Matrix Representation | [Launch Live Visualizer](https://sparsematrix044.netlify.app) |
-| 3 | **Binary Tree Studio** | Non-Linear Data Structures | [Launch Live Visualizer](https://binarytreegat044.netlify.app) |
-| 4 | **Binary Search Tree Visualizer** | Non-Linear Data Structures | [Launch Live Visualizer](https://binarysearchtree044.netlify.app) |
-| 5 | **AVL Tree Visualizer** | Tree Algorithms | [Launch Live Visualizer](https://avltree044.netlify.app) |
-| 6 | **BST Traversal Visualizer** | Tree Algorithms | [Launch Live Visualizer](https://traversal044.netlify.app) |
-| 7 | **Stack Visualizer** | Linear Data Structures | Local module (`./STACK/index.html`) |
-| 8 | **Queue Visualizer** | Linear Data Structures | Local module (`./QUEUE/index.html`) |
-| 9 | **Tower of Hanoi 3D Visualizer** | Recursive Algorithms | Local module (`./TOWER OF HANOI/index.html`) |
+| # | Module | Category | Live Deployment | Local Fallback Path |
+|---|---|---|---|---|
+| 1 | **Linked List Visualizer** | Linear Data Structures | [Launch Live Visualizer](https://linkedlist044.netlify.app) | `./LINKED LIST/index.html` |
+| 2 | **Sparse Matrix Visualizer** | Matrix Representation | [Launch Live Visualizer](https://sparsematrix044.netlify.app) | `./SPARSE MATRIX/index.html` |
+| 3 | **Binary Tree Studio** | Non-Linear Data Structures | [Launch Live Visualizer](https://binarytreegat044.netlify.app) | `./BINARY TREE/index.html` |
+| 4 | **Binary Search Tree Visualizer** | Non-Linear Data Structures | [Launch Live Visualizer](https://binarysearchtree044.netlify.app) | `./BINARY SEARCH TREE/index.html` |
+| 5 | **AVL Tree Visualizer** | Tree Algorithms | [Launch Live Visualizer](https://avltree044.netlify.app) | `./AVL TREE/index.html` |
+| 6 | **BST Traversal Visualizer** | Tree Algorithms | [Launch Live Visualizer](https://traversal044.netlify.app) | `./TRVERSAL/index.html` |
+| 7 | **Stack Visualizer** | Linear Data Structures | [Launch Live Visualizer](https://stack-visualizer-044.netlify.app) | `./STACK/index.html` |
+| 8 | **Queue Visualizer** | Linear Data Structures | [Launch Live Visualizer](https://queue-visualizer-044.netlify.app) | `./QUEUE/index.html` |
+| 9 | **Tower of Hanoi 3D Visualizer** | Recursive Algorithms | [Launch Live Visualizer](https://tower-of-hanoi-044.netlify.app) | `./TOWER OF HANOI/index.html` |
 
 ---
 
@@ -103,9 +103,9 @@ sathvik-bh-DSA-VISUALIZATIONS/
 ├── LINKED LIST/                # Standalone Linked List Visualizer
 ├── SPARSE MATRIX/              # Standalone Sparse Matrix Studio
 ├── TRVERSAL/                   # Standalone Tree Traversal Visualizer
-├── STACK/                      # Local Stack Visualizer
-├── QUEUE/                      # Local Queue Visualizer
-├── TOWER OF HANOI/             # Local 3D Tower of Hanoi Visualizer
+├── STACK/                      # Standalone Stack Visualizer (Netlify + local fallback)
+├── QUEUE/                      # Standalone Queue Visualizer (Netlify + local fallback)
+├── TOWER OF HANOI/             # Standalone 3D Tower of Hanoi Visualizer (Netlify + local fallback)
 ├── visualizer-assets/          # Legacy hub stylesheet (preserved)
 └── screenshots/                # Project screenshots
 ```
@@ -164,7 +164,7 @@ sathvik-bh-DSA-VISUALIZATIONS/
 1. Push the repository to GitHub.
 2. Go to **Settings → Pages** in your GitHub repository.
 3. Under **Build and deployment**, select **Deploy from a branch**, choose `main` and `/ (root)`, then click **Save**.
-4. All homepage asset paths (`./assets/...`) and local module links (`./STACK/index.html`, `./QUEUE/index.html`, `./TOWER%20OF%20HANOI/index.html`) use relative paths, ensuring compatibility with `https://<username>.github.io/<repo>/`.
+4. All homepage asset paths (`./assets/...`) and preserved local fallback paths use relative paths, ensuring compatibility with `https://<username>.github.io/<repo>/`.
 
 ### Netlify
 1. Log in to Netlify and choose **Add new site → Import an existing project** (or drag and drop the repository folder).
